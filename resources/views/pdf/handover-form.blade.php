@@ -156,14 +156,14 @@
                     <td class="text-left">RAM / Memory</td>
                     <td>✔</td>
                     <td>-</td>
-                    <td class="text-left">{{ $checkout->asset->ram ?? 'Standard' }}</td>
+                    <td class="text-left">{{ $checkout->asset->ram ? $checkout->asset->ram . ' GB' : 'Standard' }}</td>
                 </tr>
                 <tr>
                     <td>4</td>
                     <td class="text-left">SSD / Storage</td>
                     <td>✔</td>
                     <td>-</td>
-                    <td class="text-left">SSD: {{ $checkout->asset->storage_ssd ?? '-' }} | HDD: {{ $checkout->asset->storage_hdd ?? '-' }}</td>
+                    <td class="text-left">SSD: {{ $checkout->asset->storage_ssd ? $checkout->asset->storage_ssd . ' GB' : '-' }} | HDD: {{ $checkout->asset->storage_hdd ? $checkout->asset->storage_hdd . ' GB' : '-' }}</td>
                 </tr>
                 <tr>
                     <td>5</td>
