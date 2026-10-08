@@ -104,7 +104,7 @@
                 <td><strong>{{ $checkout->checkedOutByUser?->name ?? 'IT Staff' }}</strong> </td>
             </tr>
             <tr>
-                <th>PIHAK KEDUA (PENGGUNA UTAMA)</th>
+                <th>PIHAK KEDUA (PENGGUNA)</th>
                 <td><strong>{{ $checkout->primary_user ?? '-' }}</strong> {{ $checkout->secondary_user ? ' / ' . $checkout->secondary_user : '' }}</td>
             </tr>
             <tr>
