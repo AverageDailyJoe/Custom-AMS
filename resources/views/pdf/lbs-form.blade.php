@@ -56,9 +56,9 @@
         </div>
 
         @php
-            $date = $pengajuanAset->request_date ? \Carbon\Carbon::parse($pengajuanAset->request_date) : \Carbon\Carbon::now();
-            $period = $date->format('m/y');
-            $formattedDate = $date->format('d/m/Y');
+            $today = \Carbon\Carbon::now();
+            $period = $today->format('m/y');
+            $formattedDate = $today->format('d/m/Y');
             $qty = (int) ($pengajuanAset->quantity ?? 1);
             if ($qty < 1) {
                 $qty = 1;
