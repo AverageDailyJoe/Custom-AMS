@@ -1,48 +1,190 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FORM SERAH TERIMA LAPTOP / ASET IT - {{ $checkout->asset->asset_tag }}</title>
     <style>
-        body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #111827; margin: 0; padding: 15px; background: #fff; line-height: 1.4; }
-        .container { max-width: 800px; margin: 0 auto; border: 1px solid #9ca3af; padding: 25px; border-radius: 4px; }
-        
-        .header-table { width: 100%; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 15px; border-collapse: collapse; }
-        .header-table td { border: none; vertical-align: middle; }
-        .logo-img { height: 55px; width: auto; }
-        .company-title { font-size: 16px; font-weight: bold; text-transform: uppercase; color: #000; margin: 0; }
-        .company-sub { font-size: 12px; font-weight: bold; color: #374151; margin: 2px 0 0; }
-        .doc-title { font-size: 15px; font-weight: bold; text-align: center; text-transform: uppercase; text-decoration: underline; margin: 15px 0 10px; }
-        
-        .info-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
-        .info-table th, .info-table td { border: 1px solid #4b5563; padding: 6px 10px; font-size: 11px; text-align: left; }
-        .info-table th { background: #f3f4f6; width: 30%; font-weight: bold; color: #1f2937; }
-        
-        .check-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
-        .check-table th, .check-table td { border: 1px solid #4b5563; padding: 5px 8px; font-size: 11px; text-align: center; }
-        .check-table th { background: #e5e7eb; font-weight: bold; }
-        .text-left { text-align: left !important; }
-        
-        .terms-box { font-size: 10.5px; text-align: justify; margin-bottom: 20px; border: 1px solid #d1d5db; padding: 10px 15px; background: #fafafa; border-radius: 4px; }
-        .terms-box ol { margin: 4px 0 0; padding-left: 18px; }
-        .terms-box li { margin-bottom: 6px; }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            color: #111827;
+            margin: 0;
+            padding: 15px;
+            background: #fff;
+            line-height: 1.4;
+        }
 
-        .sig-table { width: 100%; border-collapse: collapse; margin-top: 25px; border: none; }
-        .sig-table td { border: none; text-align: center; vertical-align: top; width: 33.33%; padding: 0; }
-        .sig-space { height: 65px; }
-        
-        .no-print { margin-bottom: 15px; text-align: right; }
-        .btn-print { background: #166534; color: white; border: none; padding: 8px 18px; font-size: 12px; font-weight: bold; border-radius: 4px; cursor: pointer; }
-        .btn-print:hover { background: #14532d; }
-        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            border: 1px solid #9ca3af;
+            padding: 25px;
+            border-radius: 4px;
+        }
+
+        .header-table {
+            width: 100%;
+            border-bottom: 2px solid #000;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            border-collapse: collapse;
+        }
+
+        .header-table td {
+            border: none;
+            vertical-align: middle;
+        }
+
+        .logo-img {
+            height: 55px;
+            width: auto;
+        }
+
+        .company-title {
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #000;
+            margin: 0;
+        }
+
+        .company-sub {
+            font-size: 12px;
+            font-weight: bold;
+            color: #374151;
+            margin: 2px 0 0;
+        }
+
+        .doc-title {
+            font-size: 15px;
+            font-weight: bold;
+            text-align: center;
+            text-transform: uppercase;
+            text-decoration: underline;
+            margin: 15px 0 10px;
+        }
+
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12px;
+        }
+
+        .info-table th,
+        .info-table td {
+            border: 1px solid #4b5563;
+            padding: 6px 10px;
+            font-size: 11px;
+            text-align: left;
+        }
+
+        .info-table th {
+            background: #f3f4f6;
+            width: 30%;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .check-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .check-table th,
+        .check-table td {
+            border: 1px solid #4b5563;
+            padding: 5px 8px;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .check-table th {
+            background: #e5e7eb;
+            font-weight: bold;
+        }
+
+        .text-left {
+            text-align: left !important;
+        }
+
+        .terms-box {
+            font-size: 10.5px;
+            text-align: justify;
+            margin-bottom: 20px;
+            border: 1px solid #d1d5db;
+            padding: 10px 15px;
+            background: #fafafa;
+            border-radius: 4px;
+        }
+
+        .terms-box ol {
+            margin: 4px 0 0;
+            padding-left: 18px;
+        }
+
+        .terms-box li {
+            margin-bottom: 6px;
+        }
+
+        .sig-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+            border: none;
+        }
+
+        .sig-table td {
+            border: none;
+            text-align: center;
+            vertical-align: top;
+            width: 33.33%;
+            padding: 0;
+        }
+
+        .sig-space {
+            height: 65px;
+        }
+
+        .no-print {
+            margin-bottom: 15px;
+            text-align: right;
+        }
+
+        .btn-print {
+            background: #166534;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-print:hover {
+            background: #14532d;
+        }
+
         @media print {
-            .no-print { display: none; }
-            .container { border: none; padding: 0; }
-            body { padding: 0; }
+            .no-print {
+                display: none;
+            }
+
+            .container {
+                border: none;
+                padding: 0;
+            }
+
+            body {
+                padding: 0;
+            }
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <div class="no-print">
@@ -64,34 +206,34 @@
         <div class="doc-title">FORM SERAH TERIMA PERANGKAT IT</div>
 
         @php
-            $date = $checkout->checked_out_at ? \Carbon\Carbon::parse($checkout->checked_out_at) : \Carbon\Carbon::now();
-            $days = [
-                'Sunday' => 'Minggu',
-                'Monday' => 'Senin',
-                'Tuesday' => 'Selasa',
-                'Wednesday' => 'Rabu',
-                'Thursday' => 'Kamis',
-                'Friday' => "Jum'at",
-                'Saturday' => 'Sabtu',
-            ];
-            $months = [
-                'January' => 'Januari',
-                'February' => 'Februari',
-                'March' => 'Maret',
-                'April' => 'April',
-                'May' => 'Mei',
-                'June' => 'Juni',
-                'July' => 'Juli',
-                'August' => 'Agustus',
-                'September' => 'September',
-                'October' => 'Oktober',
-                'November' => 'November',
-                'December' => 'Desember',
-            ];
-            $dayName = $days[$date->format('l')] ?? $date->format('l');
-            $monthName = $months[$date->format('F')] ?? $date->format('F');
-            $dayNum = $date->format('d');
-            $yearNum = $date->format('Y');
+        $date = $checkout->checked_out_at ? \Carbon\Carbon::parse($checkout->checked_out_at) : \Carbon\Carbon::now();
+        $days = [
+        'Sunday' => 'Minggu',
+        'Monday' => 'Senin',
+        'Tuesday' => 'Selasa',
+        'Wednesday' => 'Rabu',
+        'Thursday' => 'Kamis',
+        'Friday' => "Jum'at",
+        'Saturday' => 'Sabtu',
+        ];
+        $months = [
+        'January' => 'Januari',
+        'February' => 'Februari',
+        'March' => 'Maret',
+        'April' => 'April',
+        'May' => 'Mei',
+        'June' => 'Juni',
+        'July' => 'Juli',
+        'August' => 'Agustus',
+        'September' => 'September',
+        'October' => 'Oktober',
+        'November' => 'November',
+        'December' => 'Desember',
+        ];
+        $dayName = $days[$date->format('l')] ?? $date->format('l');
+        $monthName = $months[$date->format('F')] ?? $date->format('F');
+        $dayNum = $date->format('d');
+        $yearNum = $date->format('Y');
         @endphp
 
         <div style="margin-bottom: 8px; font-size: 11px;">
@@ -217,23 +359,23 @@
                     <p>Diterima Oleh,<br><strong>PIHAK KEDUA</strong></p>
                     <div class="sig-space"></div>
                     @php
-                        $dept = trim($checkout->asset?->department ?: ($checkout->department ?: 'User'));
-                        $rawPos = trim($checkout->asset?->position ?: ($checkout->position ?: ''));
+                    $dept = trim($checkout->asset?->department ?: ($checkout->department ?: 'User'));
+                    $rawPos = trim($checkout->asset?->position ?: ($checkout->position ?: ''));
 
-                        $pos = '';
-                        if (!empty($rawPos)) {
-                            $words = explode(' ', $rawPos);
-                            $uniqueWords = [];
-                            foreach ($words as $w) {
-                                $lower = strtolower($w);
-                                if (!in_array($lower, array_map('strtolower', $uniqueWords))) {
-                                    $uniqueWords[] = $w;
-                                }
-                            }
-                            $pos = implode(' ', $uniqueWords);
-                        }
+                    $pos = '';
+                    if (!empty($rawPos)) {
+                    $words = explode(' ', $rawPos);
+                    $uniqueWords = [];
+                    foreach ($words as $w) {
+                    $lower = strtolower($w);
+                    if (!in_array($lower, array_map('strtolower', $uniqueWords))) {
+                    $uniqueWords[] = $w;
+                    }
+                    }
+                    $pos = implode(' ', $uniqueWords);
+                    }
 
-                        $subtitle = !empty($pos) ? "{$pos} - {$dept}" : $dept;
+                    $subtitle = !empty($pos) ? "{$pos} - {$dept}" : $dept;
                     @endphp
                     <p><u>( {{ $checkout->primary_user ?? 'Pengguna Unit' }} )</u><br><small>{{ $subtitle }}</small></p>
                 </td>
@@ -246,4 +388,5 @@
         </table>
     </div>
 </body>
+
 </html>

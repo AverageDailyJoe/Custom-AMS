@@ -202,34 +202,34 @@
         <div class="doc-title">FORM PENGEMBALIAN PERANGKAT IT</div>
 
         @php
-            $date = $checkout->checked_in_at ? \Carbon\Carbon::parse($checkout->checked_in_at) : \Carbon\Carbon::now();
-            $days = [
-                'Sunday' => 'Minggu',
-                'Monday' => 'Senin',
-                'Tuesday' => 'Selasa',
-                'Wednesday' => 'Rabu',
-                'Thursday' => 'Kamis',
-                'Friday' => "Jum'at",
-                'Saturday' => 'Sabtu',
-            ];
-            $months = [
-                'January' => 'Januari',
-                'February' => 'Februari',
-                'March' => 'Maret',
-                'April' => 'April',
-                'May' => 'Mei',
-                'June' => 'Juni',
-                'July' => 'Juli',
-                'August' => 'Agustus',
-                'September' => 'September',
-                'October' => 'Oktober',
-                'November' => 'November',
-                'December' => 'Desember',
-            ];
-            $dayName = $days[$date->format('l')] ?? $date->format('l');
-            $monthName = $months[$date->format('F')] ?? $date->format('F');
-            $dayNum = $date->format('d');
-            $yearNum = $date->format('Y');
+        $date = $checkout->checked_in_at ? \Carbon\Carbon::parse($checkout->checked_in_at) : \Carbon\Carbon::now();
+        $days = [
+        'Sunday' => 'Minggu',
+        'Monday' => 'Senin',
+        'Tuesday' => 'Selasa',
+        'Wednesday' => 'Rabu',
+        'Thursday' => 'Kamis',
+        'Friday' => "Jum'at",
+        'Saturday' => 'Sabtu',
+        ];
+        $months = [
+        'January' => 'Januari',
+        'February' => 'Februari',
+        'March' => 'Maret',
+        'April' => 'April',
+        'May' => 'Mei',
+        'June' => 'Juni',
+        'July' => 'Juli',
+        'August' => 'Agustus',
+        'September' => 'September',
+        'October' => 'Oktober',
+        'November' => 'November',
+        'December' => 'Desember',
+        ];
+        $dayName = $days[$date->format('l')] ?? $date->format('l');
+        $monthName = $months[$date->format('F')] ?? $date->format('F');
+        $dayNum = $date->format('d');
+        $yearNum = $date->format('Y');
         @endphp
 
         <div style="margin-bottom: 8px; font-size: 11px;">
@@ -245,13 +245,13 @@
             </tr>
             <tr>
                 <th>DEPARTEMEN / LOKASI</th>
-                <td>{{ $checkout->asset->department ?? '-' }} - {{ $checkout->asset->location?->name ?? '-' }}
+                <td>{{ $checkout->asset->department ?? '-' }} / {{ $checkout->asset->location?->name ?? '-' }}
                     ({{ $checkout->asset->room ?? '-' }})</td>
             </tr>
             <tr>
                 <th>PENERIMA (PIHAK KEDUA)</th>
                 <td><strong>{{ $checkout->checkedInByUser?->name ?? ($checkout->checkedOutByUser?->name ?? 'IT Staff') }}</strong>
-                    </td>
+                </td>
             </tr>
             <tr>
                 <th>ID INVENTARIS (TAG)</th>
@@ -271,7 +271,7 @@
         <div style="font-weight: bold; font-size: 11px; margin: 10px 0 5px;">TABEL PENGECEKAN KONDISI FISIK & KOMPONEN
             SAAT PENGEMBALIAN:</div>
         @php
-            $chk = $checkout->component_checklist ?? [];
+        $chk = $checkout->component_checklist ?? [];
         @endphp
         <table class="check-table">
             <thead>
@@ -372,23 +372,23 @@
                     <p>Diterima Oleh,<br><strong>PENGGUNA (PIHAK PERTAMA)</strong></p>
                     <div class="sig-space"></div>
                     @php
-                        $dept = trim($checkout->asset?->department ?: ($checkout->department ?: 'User'));
-                        $rawPos = trim($checkout->asset?->position ?: ($checkout->position ?: ''));
+                    $dept = trim($checkout->asset?->department ?: ($checkout->department ?: 'User'));
+                    $rawPos = trim($checkout->asset?->position ?: ($checkout->position ?: ''));
 
-                        $pos = '';
-                        if (!empty($rawPos)) {
-                            $words = explode(' ', $rawPos);
-                            $uniqueWords = [];
-                            foreach ($words as $w) {
-                                $lower = strtolower($w);
-                                if (!in_array($lower, array_map('strtolower', $uniqueWords))) {
-                                    $uniqueWords[] = $w;
-                                }
-                            }
-                            $pos = implode(' ', $uniqueWords);
-                        }
+                    $pos = '';
+                    if (!empty($rawPos)) {
+                    $words = explode(' ', $rawPos);
+                    $uniqueWords = [];
+                    foreach ($words as $w) {
+                    $lower = strtolower($w);
+                    if (!in_array($lower, array_map('strtolower', $uniqueWords))) {
+                    $uniqueWords[] = $w;
+                    }
+                    }
+                    $pos = implode(' ', $uniqueWords);
+                    }
 
-                        $subtitle = !empty($pos) ? "{$pos} - {$dept}" : $dept;
+                    $subtitle = !empty($pos) ? "{$pos} - {$dept}" : $dept;
                     @endphp
                     <p><u>( {{ $checkout->primary_user ?? 'Pengguna Unit' }}
                             )</u><br><small>{{ $subtitle }}</small></p>

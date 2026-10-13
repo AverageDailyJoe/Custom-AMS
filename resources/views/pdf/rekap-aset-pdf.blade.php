@@ -1,48 +1,183 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAPORAN REKAPITULASI INVENTARIS ASET IT - PT GONDOWANGI</title>
     <style>
-        body { font-family: Arial, Helvetica, sans-serif; font-size: 10px; color: #000; margin: 0; padding: 15px; background: #fff; line-height: 1.25; }
-        .container { max-width: 1000px; margin: 0 auto; border: 1.5px solid #000; padding: 15px; }
-        
-        .header-title { text-align: center; font-weight: bold; font-size: 15px; font-family: Arial, Helvetica, sans-serif; margin: 0 0 3px; text-transform: uppercase; line-height: 1.2; }
-        .header-sub { text-align: center; font-weight: bold; font-size: 14px; font-family: Arial, Helvetica, sans-serif; margin: 0 0 12px; text-transform: uppercase; line-height: 1.2; letter-spacing: 0.5px; }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10px;
+            color: #000;
+            margin: 0;
+            padding: 15px;
+            background: #fff;
+            line-height: 1.25;
+        }
 
-        .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 10.5px; line-height: 1.2; }
-        .meta-table td { padding: 2px 4px; vertical-align: bottom; border: none; }
-        .border-bottom { border-bottom: 1px solid #000 !important; }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            border: 1.5px solid #000;
+            padding: 15px;
+        }
 
-        .stat-grid { width: 100%; border-collapse: collapse; margin-bottom: 12px; text-align: center; }
-        .stat-grid td { border: 1px solid #000; padding: 4px 6px; font-size: 10px; background: #f9fafb; }
-        .stat-grid td strong { font-size: 11px; display: block; margin-top: 1px; color: #000; }
+        .header-title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 15px;
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0 0 3px;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
 
-        .report-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
-        .report-table th, .report-table td { border: 1px solid #000; padding: 4px 5px; font-size: 9.5px; vertical-align: top; }
-        .report-table th { background: #f3f4f6; font-weight: bold; text-align: center; text-transform: uppercase; }
-        
-        .text-center { text-align: center !important; }
-        .text-right { text-align: right !important; }
-        .font-bold { font-weight: bold; }
-        
-        .sig-table { width: 100%; border-collapse: collapse; margin-top: 15px; page-break-inside: avoid; }
-        .sig-table th, .sig-table td { border: 1px solid #000; padding: 4px 2px; font-size: 9.5px; text-align: center; }
-        .sig-table th { background: #f3f4f6; font-weight: bold; text-transform: uppercase; }
-        .sig-space { height: 45px; }
+        .header-sub {
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0 0 12px;
+            text-transform: uppercase;
+            line-height: 1.2;
+            letter-spacing: 0.5px;
+        }
 
-        .no-print { margin-bottom: 12px; text-align: right; }
-        .btn-print { background: #111827; color: white; border: none; padding: 8px 18px; font-size: 11px; font-weight: bold; border-radius: 4px; cursor: pointer; }
-        .btn-print:hover { background: #1f2937; }
-        
+        .meta-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12px;
+            font-size: 10.5px;
+            line-height: 1.2;
+        }
+
+        .meta-table td {
+            padding: 2px 4px;
+            vertical-align: bottom;
+            border: none;
+        }
+
+        .border-bottom {
+            border-bottom: 1px solid #000 !important;
+        }
+
+        .stat-grid {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .stat-grid td {
+            border: 1px solid #000;
+            padding: 4px 6px;
+            font-size: 10px;
+            background: #f9fafb;
+        }
+
+        .stat-grid td strong {
+            font-size: 11px;
+            display: block;
+            margin-top: 1px;
+            color: #000;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .report-table th,
+        .report-table td {
+            border: 1px solid #000;
+            padding: 4px 5px;
+            font-size: 9.5px;
+            vertical-align: top;
+        }
+
+        .report-table th {
+            background: #f3f4f6;
+            font-weight: bold;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .text-center {
+            text-align: center !important;
+        }
+
+        .text-right {
+            text-align: right !important;
+        }
+
+        .font-bold {
+            font-weight: bold;
+        }
+
+        .sig-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            page-break-inside: avoid;
+        }
+
+        .sig-table th,
+        .sig-table td {
+            border: 1px solid #000;
+            padding: 4px 2px;
+            font-size: 9.5px;
+            text-align: center;
+        }
+
+        .sig-table th {
+            background: #f3f4f6;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .sig-space {
+            height: 45px;
+        }
+
+        .no-print {
+            margin-bottom: 12px;
+            text-align: right;
+        }
+
+        .btn-print {
+            background: #111827;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-print:hover {
+            background: #1f2937;
+        }
+
         @media print {
-            .no-print { display: none; }
-            .container { border: none; padding: 0; }
-            body { padding: 0; }
+            .no-print {
+                display: none;
+            }
+
+            .container {
+                border: none;
+                padding: 0;
+            }
+
+            body {
+                padding: 0;
+            }
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <div class="no-print">
@@ -120,11 +255,11 @@
                     <td class="text-center">{{ $asset->location?->name ?? 'HO' }}</td>
                     <td class="text-center font-bold">
                         @switch($asset->status)
-                            @case('in_stock') In Stock @break
-                            @case('checked_out') In Use @break
-                            @case('in_repair') Repair @break
-                            @case('disposed') Disposed @break
-                            @default {{ $asset->status }}
+                        @case('in_stock') In Stock @break
+                        @case('checked_out') In Use @break
+                        @case('in_repair') Repair @break
+                        @case('disposed') Disposed @break
+                        @default {{ $asset->status }}
                         @endswitch
                     </td>
                     <td class="text-center">{{ $asset->purchase_year ?? ($asset->purchase_date ? $asset->purchase_date->format('Y') : '-') }}</td>
@@ -180,4 +315,5 @@
         </table>
     </div>
 </body>
+
 </html>

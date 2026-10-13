@@ -1,48 +1,183 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>QUOTATION PENJUALAN DISPOSAL - {{ $disposeAset->disposal_number }}</title>
     <style>
-        body { font-family: Arial, Helvetica, sans-serif; font-size: 11.5px; color: #000; margin: 0; padding: 15px; background: #fff; line-height: 1.35; }
-        .container { max-width: 800px; margin: 0 auto; border: 1.5px solid #000; padding: 20px; }
-        
-        .header-table { width: 100%; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 15px; border-collapse: collapse; }
-        .header-table td { border: none; vertical-align: middle; }
-        .logo-img { height: 50px; width: auto; }
-        .doc-title { font-size: 15px; font-weight: bold; text-align: center; text-transform: uppercase; margin: 0; }
-        .company-sub { font-size: 11px; font-weight: bold; text-align: center; color: #374151; margin-top: 2px; }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11.5px;
+            color: #000;
+            margin: 0;
+            padding: 15px;
+            background: #fff;
+            line-height: 1.35;
+        }
 
-        .meta-table { width: 100%; margin-bottom: 15px; border-collapse: collapse; font-size: 11px; }
-        .meta-table td { padding: 3px 4px; vertical-align: middle; border: none; }
-        .border-bottom { border-bottom: 1px solid #000 !important; }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            border: 1.5px solid #000;
+            padding: 20px;
+        }
 
-        .quot-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
-        .quot-table th, .quot-table td { border: 1px solid #000; padding: 6px 8px; font-size: 11px; vertical-align: top; }
-        .quot-table th { background: #f3f4f6; font-weight: bold; text-align: center; text-transform: uppercase; }
-        .text-center { text-align: center !important; }
-        .text-right { text-align: right !important; }
-        .font-bold { font-weight: bold; }
+        .header-table {
+            width: 100%;
+            border-bottom: 2px solid #000;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            border-collapse: collapse;
+        }
 
-        .terms-box { border: 1px solid #9ca3af; padding: 8px 12px; margin: 10px 0; font-size: 10.5px; background: #f9fafb; border-radius: 4px; line-height: 1.45; }
-        
-        .sig-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        .sig-table th, .sig-table td { border: 1px solid #000; padding: 6px 4px; font-size: 10.5px; text-align: center; }
-        .sig-table th { background: #f3f4f6; font-weight: bold; text-transform: uppercase; }
-        .sig-space { height: 55px; }
+        .header-table td {
+            border: none;
+            vertical-align: middle;
+        }
 
-        .no-print { margin-bottom: 15px; text-align: right; }
-        .btn-print { background: #111827; color: white; border: none; padding: 8px 18px; font-size: 12px; font-weight: bold; border-radius: 4px; cursor: pointer; }
-        .btn-print:hover { background: #1f2937; }
-        
+        .logo-img {
+            height: 50px;
+            width: auto;
+        }
+
+        .doc-title {
+            font-size: 15px;
+            font-weight: bold;
+            text-align: center;
+            text-transform: uppercase;
+            margin: 0;
+        }
+
+        .company-sub {
+            font-size: 11px;
+            font-weight: bold;
+            text-align: center;
+            color: #374151;
+            margin-top: 2px;
+        }
+
+        .meta-table {
+            width: 100%;
+            margin-bottom: 15px;
+            border-collapse: collapse;
+            font-size: 11px;
+        }
+
+        .meta-table td {
+            padding: 3px 4px;
+            vertical-align: middle;
+            border: none;
+        }
+
+        .border-bottom {
+            border-bottom: 1px solid #000 !important;
+        }
+
+        .quot-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .quot-table th,
+        .quot-table td {
+            border: 1px solid #000;
+            padding: 6px 8px;
+            font-size: 11px;
+            vertical-align: top;
+        }
+
+        .quot-table th {
+            background: #f3f4f6;
+            font-weight: bold;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .text-center {
+            text-align: center !important;
+        }
+
+        .text-right {
+            text-align: right !important;
+        }
+
+        .font-bold {
+            font-weight: bold;
+        }
+
+        .terms-box {
+            border: 1px solid #9ca3af;
+            padding: 8px 12px;
+            margin: 10px 0;
+            font-size: 10.5px;
+            background: #f9fafb;
+            border-radius: 4px;
+            line-height: 1.45;
+        }
+
+        .sig-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .sig-table th,
+        .sig-table td {
+            border: 1px solid #000;
+            padding: 6px 4px;
+            font-size: 10.5px;
+            text-align: center;
+        }
+
+        .sig-table th {
+            background: #f3f4f6;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .sig-space {
+            height: 55px;
+        }
+
+        .no-print {
+            margin-bottom: 15px;
+            text-align: right;
+        }
+
+        .btn-print {
+            background: #111827;
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-print:hover {
+            background: #1f2937;
+        }
+
         @media print {
-            .no-print { display: none; }
-            .container { border: none; padding: 0; }
-            body { padding: 0; }
+            .no-print {
+                display: none;
+            }
+
+            .container {
+                border: none;
+                padding: 0;
+            }
+
+            body {
+                padding: 0;
+            }
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <div class="no-print">
@@ -62,26 +197,26 @@
         </table>
 
         @php
-            $date = $disposeAset->disposal_date ? \Carbon\Carbon::parse($disposeAset->disposal_date) : \Carbon\Carbon::now();
-            $months = [
-                'January' => 'Januari', 'February' => 'Februari', 'March' => 'Maret', 'April' => 'April',
-                'May' => 'Mei', 'June' => 'Juni', 'July' => 'Juli', 'August' => 'Agustus',
-                'September' => 'September', 'October' => 'Oktober', 'November' => 'November', 'December' => 'Desember',
-            ];
-            $monthName = $months[$date->format('F')] ?? $date->format('F');
-            $dayNum = $date->format('d');
-            $yearNum = $date->format('Y');
+        $date = $disposeAset->disposal_date ? \Carbon\Carbon::parse($disposeAset->disposal_date) : \Carbon\Carbon::now();
+        $months = [
+        'January' => 'Januari', 'February' => 'Februari', 'March' => 'Maret', 'April' => 'April',
+        'May' => 'Mei', 'June' => 'Juni', 'July' => 'Juli', 'August' => 'Agustus',
+        'September' => 'September', 'October' => 'Oktober', 'November' => 'November', 'December' => 'Desember',
+        ];
+        $monthName = $months[$date->format('F')] ?? $date->format('F');
+        $dayNum = $date->format('d');
+        $yearNum = $date->format('Y');
 
-            $categoryLabel = match($disposeAset->disposal_type) {
-                'sale' => 'Penjualan Aset Bekas',
-                'scrap' => 'Penjualan Scrap / Afkir',
-                'trade_in' => 'Penawaran Trade-In',
-                default => 'Penjualan Disposal',
-            };
+        $categoryLabel = match($disposeAset->disposal_type) {
+        'sale' => 'Penjualan Aset Bekas',
+        'scrap' => 'Penjualan Scrap / Afkir',
+        'trade_in' => 'Penawaran Trade-In',
+        default => 'Penjualan Disposal',
+        };
 
-            $price = ($disposeAset->selling_price && $disposeAset->selling_price > 0)
-                ? (float) $disposeAset->selling_price
-                : (float) ($disposeAset->estimated_salvage_value ?? 0);
+        $price = ($disposeAset->selling_price && $disposeAset->selling_price > 0)
+        ? (float) $disposeAset->selling_price
+        : (float) ($disposeAset->estimated_salvage_value ?? 0);
         @endphp
 
         <table class="meta-table">
@@ -189,4 +324,5 @@
         </table>
     </div>
 </body>
+
 </html>
