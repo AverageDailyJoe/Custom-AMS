@@ -50,7 +50,7 @@
 <body>
     <div class="container">
         <div class="no-print">
-            <button onclick="window.print()" class="btn-print">🖨️ CETAK / DOWNLOAD DISPOSAL (PDF)</button>
+            <button onclick="window.print()" class="btn-print">🖨️ CETAK DISPOSAL (printer atau Simpan sebagai PDF)</button>
         </div>
 
         <table class="header-table">

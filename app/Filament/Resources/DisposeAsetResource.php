@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\DisposeAsetResource\Pages;
+use App\Filament\Resources\DisposeAsetResource\Widgets\DisposedWithoutDisposalWidget;
 use App\Models\Asset;
 use App\Models\DisposeAset;
 use Filament\Forms;
@@ -302,5 +303,15 @@ class DisposeAsetResource extends Resource
     {
         return parent::getEloquentQuery()
             ->with(['asset']);
+    }
+
+    /**
+     * Widget "gap" ditampilkan di halaman list (lihat ListDisposeAsets::getHeaderWidgets()).
+     */
+    public static function getWidgets(): array
+    {
+        return [
+            DisposedWithoutDisposalWidget::class,
+        ];
     }
 }

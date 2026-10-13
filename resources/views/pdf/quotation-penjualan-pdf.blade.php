@@ -181,7 +181,7 @@
 <body>
     <div class="container">
         <div class="no-print">
-            <button onclick="window.print()" class="btn-print">🖨️ CETAK / DOWNLOAD QUOTATION PENJUALAN (PDF)</button>
+            <button onclick="window.print()" class="btn-print">🖨️ CETAK QUOTATION PENJUALAN (printer atau Simpan sebagai PDF)</button>
         </div>
 
         <table class="header-table">

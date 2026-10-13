@@ -56,8 +56,11 @@ class DisposeAset extends Model
                     'checkin_notes' => "Automatic checkin due to IT Asset Disposal ({$disposeAset->disposal_number})",
                 ]);
             } elseif ($disposeAset->status === 'pending' && $asset->status === 'disposed') {
-                // Revert to in_stock if disposal is rolled back to pending
-                $asset->status = 'in_stock';
+                // JANGAN kembalikan ke 'in_stock' ("Tersedia") secara otomatis.
+                // Unit yang sudah diajukan disposal hampir pasti tidak ada / tidak layak pakai,
+                // dan 'in_stock' akan membuatnya muncul lagi sebagai aset siap checkout.
+                // 'in_repair' dipakai sebagai status netral yang tidak dihitung sebagai Tersedia.
+                $asset->status = 'in_repair';
                 $asset->save();
             }
         });

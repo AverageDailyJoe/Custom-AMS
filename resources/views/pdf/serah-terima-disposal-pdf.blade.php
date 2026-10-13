@@ -46,7 +46,7 @@
 <body>
     <div class="container">
         <div class="no-print">
-            <button onclick="window.print()" class="btn-print">🖨️ CETAK / DOWNLOAD BERITA ACARA SERAH TERIMA (PDF)</button>
+            <button onclick="window.print()" class="btn-print">🖨️ CETAK BERITA ACARA SERAH TERIMA (printer atau Simpan sebagai PDF)</button>
         </div>
 
         <table class="header-table">
