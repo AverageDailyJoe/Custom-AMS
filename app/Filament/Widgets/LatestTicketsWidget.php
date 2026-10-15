@@ -32,10 +32,11 @@ class LatestTicketsWidget extends BaseWidget
                 Tables\Columns\TextColumn::make('scheduled_time_slot')
                     ->label('Waktu'),
 
-                Tables\Columns\TextColumn::make('due_date')
-                    ->label('Target Selesai (SLA)')
-                    ->date('d M Y')
-                    ->placeholder('-'),
+                Tables\Columns\TextColumn::make('response_due_at')
+                    ->label('Batas Respons')
+                    ->dateTime('d M Y H:i')
+                    ->placeholder('-')
+                    ->color(fn ($record) => $record->response_overdue ? 'danger' : null),
 
                 Tables\Columns\TextColumn::make('reporter_name')
                     ->label('Pelapor'),

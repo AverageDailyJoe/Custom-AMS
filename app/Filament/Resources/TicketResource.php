@@ -174,33 +174,14 @@ class TicketResource extends Resource
                         Forms\Components\Select::make('priority')
                             ->label('Prioritas (SLA)')
                             ->options([
-                                'low' => 'Low (Rendah / SLA 3 Hari Kerja)',
-                                'medium' => 'Medium (Sedang / SLA 2 Hari Kerja)',
-                                'high' => 'High (Tinggi / SLA 1 Hari Kerja)',
-                                'critical' => 'Critical / Emergency (SLA Hari Ini)',
+                                'low' => 'Low (Rendah - bisa menunggu)',
+                                'medium' => 'Medium (Sedang - normal)',
+                                'high' => 'High (Tinggi - perlu segera)',
+                                'critical' => 'Critical (Mendesak - jaringan/NAS/UPS, berangkat saat itu juga)',
                             ])
                             ->default('medium')
                             ->required()
-                            ->live()
-                            ->helperText('Prioritas ditentukan oleh Staff IT (pelapor tidak memilih prioritas). Mengubah prioritas otomatis menghitung ulang target SLA.')
-                            ->afterStateUpdated(function (Forms\Get $get, Forms\Set $set, ?string $state) {
-                                $schedDate = $get('scheduled_date') ? \Carbon\Carbon::parse($get('scheduled_date')) : \Carbon\Carbon::now();
-                                $days = match ($state) {
-                                    'critical' => 0,
-                                    'high' => 1,
-                                    'medium' => 2,
-                                    'low' => 3,
-                                    default => 2,
-                                };
-                                $dueDate = $schedDate->copy();
-                                while ($days > 0) {
-                                    $dueDate->addDay();
-                                    if (!$dueDate->isWeekend()) {
-                                        $days--;
-                                    }
-                                }
-                                $set('due_date', $dueDate->format('Y-m-d'));
-                            }),
+                            ->helperText('Prioritas hanya menentukan PERLU SEGERA atau tidak - bukan durasi SLA. SLA resmi: konfirmasi laporan < 30 menit jam kerja.'),
                     ]),
 
                     Forms\Components\TextInput::make('subject')
@@ -243,29 +224,7 @@ class TicketResource extends Resource
                     Forms\Components\Grid::make(3)->schema([
                         Forms\Components\DatePicker::make('scheduled_date')
                             ->label('Tanggal Rencana Pengerjaan IT')
-                            ->default(now())
-                            ->live()
-                            ->afterStateUpdated(function (Forms\Get $get, Forms\Set $set, ?string $state) {
-                                if ($state) {
-                                    $priority = $get('priority') ?? 'medium';
-                                    $schedDate = \Carbon\Carbon::parse($state);
-                                    $days = match ($priority) {
-                                        'critical' => 0,
-                                        'high' => 1,
-                                        'medium' => 2,
-                                        'low' => 3,
-                                        default => 2,
-                                    };
-                                    $dueDate = $schedDate->copy();
-                                    while ($days > 0) {
-                                        $dueDate->addDay();
-                                        if (!$dueDate->isWeekend()) {
-                                            $days--;
-                                        }
-                                    }
-                                    $set('due_date', $dueDate->format('Y-m-d'));
-                                }
-                            }),
+                            ->default(now()),
 
                         Forms\Components\Select::make('scheduled_time_slot')
                             ->label('Waktu / Jam Pengerjaan')
@@ -278,9 +237,10 @@ class TicketResource extends Resource
                             ])
                             ->default('10:00 - 12:00'),
 
-                        Forms\Components\DatePicker::make('due_date')
-                            ->label('Target Selesai / SLA')
-                            ->default(now()->addDays(2)),
+                        Forms\Components\DateTimePicker::make('response_due_at')
+                            ->label('Batas Respons (SLA 30 menit jam kerja)')
+                            ->disabled()
+                            ->helperText('Dihitung otomatis: waktu laporan + 30 menit JAM KERJA (Senin-Jumat 09:00-17:00).'),
                     ]),
                 ]),
 
@@ -414,11 +374,12 @@ class TicketResource extends Resource
                     ->label('Waktu')
                     ->toggleable(),
 
-                Tables\Columns\TextColumn::make('due_date')
-                    ->label('Target Selesai (SLA)')
-                    ->date('d M Y')
-                    ->sortable()
-                    ->placeholder('-'),
+                Tables\Columns\TextColumn::make('response_due_at')
+                    ->label('Batas Respons')
+                    ->dateTime('d M Y H:i')
+                    ->placeholder('-')
+                    ->description(fn (Ticket $record) => $record->response_overdue ? 'SLA TERLAMBAT' : null)
+                    ->color(fn (Ticket $record) => $record->response_overdue ? 'danger' : null),
 
                 Tables\Columns\TextColumn::make('reporter_name')
                     ->label('Pelapor')
@@ -483,7 +444,22 @@ class TicketResource extends Resource
                         $state <= 120 => 'warning',
                         default => 'danger',
                     })
-                    ->tooltip('Selisih waktu dari tiket dilaporkan sampai dikonfirmasi diterima IT'),
+                    ->tooltip('Menit JAM KERJA dari tiket dilaporkan sampai dikonfirmasi IT (target SLA: <= 30 menit)'),
+
+                Tables\Columns\TextColumn::make('stale_level')
+                    ->label('Umur Tiket')
+                    ->badge()
+                    ->formatStateUsing(fn (string $state) => match ($state) {
+                        'danger' => 'Menggantung > 3 hari kerja',
+                        'warning' => 'Menggantung > 1 hari kerja',
+                        default => 'Normal',
+                    })
+                    ->color(fn (string $state) => match ($state) {
+                        'danger' => 'danger',
+                        'warning' => 'warning',
+                        default => 'success',
+                    })
+                    ->tooltip(fn (Ticket $record) => 'Umur: ' . $record->age_working_hours . ' jam kerja (alarm internal, bukan SLA)'),
             ])
             ->defaultSort('scheduled_date', 'asc')
             ->filters([

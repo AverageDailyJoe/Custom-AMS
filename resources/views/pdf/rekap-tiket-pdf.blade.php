@@ -78,7 +78,7 @@
                 <td>Selesai (Resolved/Closed)<strong>{{ $stats['resolved'] }} Tiket</strong></td>
                 <td>Proses / Terjadwal<strong>{{ $stats['in_progress'] }} Tiket</strong></td>
                 <td>Pending Sparepart (PPB)<strong>{{ $stats['pending_part'] }} Tiket</strong></td>
-                <td>Tingkat SLA Tepat Waktu<strong>{{ $stats['sla_compliance'] }}%</strong></td>
+                <td>Tingkat SLA Tepat Waktu<strong>{{ $stats['sla_compliance'] === null ? '-' : $stats['sla_compliance'] . '%' }}</strong></td>
             </tr>
         </table>
 

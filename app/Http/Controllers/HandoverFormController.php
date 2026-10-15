@@ -143,7 +143,12 @@ class HandoverFormController extends Controller
         $resolvedCount = $tickets->whereIn('status', ['resolved', 'closed'])->count();
         $inProgressCount = $tickets->whereIn('status', ['open', 'scheduled', 'in_progress', 'rescheduled'])->count();
         $pendingPartCount = $tickets->where('status', 'pending_sparepart')->count();
-        $slaRate = $totalCount > 0 ? round(($resolvedCount / $totalCount) * 100, 1) : 100;
+        // SLA resmi = konfirmasi < 30 menit JAM KERJA (bukan rasio tiket selesai).
+        $acknowledgedTickets = $tickets->filter(fn ($t) => $t->acknowledged_at !== null);
+        $slaMetCount = $acknowledgedTickets->filter(fn ($t) => $t->response_sla_met === true)->count();
+        $slaRate = $acknowledgedTickets->count() > 0
+            ? round(($slaMetCount / $acknowledgedTickets->count()) * 100, 1)
+            : null;
 
         $stats = [
             'total' => $totalCount,

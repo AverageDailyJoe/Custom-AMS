@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\WorkingHours;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,6 +38,7 @@ class Ticket extends Model
         'assigned_to_name',
         'status',
         'acknowledged_at',
+        'response_due_at',
         'started_at',
         'resolved_at',
         'closed_at',
@@ -57,6 +60,7 @@ class Ticket extends Model
         'scheduled_date' => 'date',
         'due_date' => 'date',
         'acknowledged_at' => 'datetime',
+        'response_due_at' => 'datetime',
         'started_at' => 'datetime',
         'resolved_at' => 'datetime',
         'closed_at' => 'datetime',
@@ -72,6 +76,17 @@ class Ticket extends Model
      */
     protected static function booted(): void
     {
+        // Batas respons (SLA resmi: konfirmasi < 30 menit JAM KERJA) dihitung otomatis
+        // dari waktu laporan. Laporan di luar jam kerja mulai dihitung pada jam kerja berikutnya.
+        static::creating(function (Ticket $ticket) {
+            if (!$ticket->response_due_at) {
+                $ticket->response_due_at = WorkingHours::addMinutes(
+                    $ticket->created_at ?? now(),
+                    (int) config('ams.response_sla_minutes', 30)
+                );
+            }
+        });
+
         static::saving(function (Ticket $ticket) {
             $status = $ticket->status;
 
@@ -103,36 +118,110 @@ class Ticket extends Model
         });
     }
 
-    /** Selisih menit antara tiket dilaporkan dan dikonfirmasi IT (bukti PROTAP < 30 menit). */
+    /** Batas respons tiket (fallback hitung sendiri kalau kolomnya kosong). */
+    public function getResponseDeadlineAttribute(): ?Carbon
+    {
+        if ($this->response_due_at) {
+            return $this->response_due_at;
+        }
+
+        if (!$this->created_at) {
+            return null;
+        }
+
+        return WorkingHours::addMinutes($this->created_at, (int) config('ams.response_sla_minutes', 30));
+    }
+
+    /** SLA RESMI: menit JAM KERJA dari laporan sampai dikonfirmasi IT (target <= 30). */
     public function getResponseMinutesAttribute(): ?int
+    {
+        if (!$this->acknowledged_at || !$this->created_at) {
+            return null;
+        }
+
+        return WorkingHours::minutesBetween($this->created_at, $this->acknowledged_at);
+    }
+
+    /** SLA respons terpenuhi? null = belum dikonfirmasi. */
+    public function getResponseSlaMetAttribute(): ?bool
     {
         if (!$this->acknowledged_at) {
             return null;
         }
 
-        $reported = $this->created_at ?? $this->acknowledged_at;
+        $deadline = $this->response_deadline;
 
-        return (int) $reported->diffInMinutes($this->acknowledged_at);
+        return $deadline ? $this->acknowledged_at->lessThanOrEqualTo($deadline) : null;
     }
 
-    /** Durasi pengerjaan (menit) dari mulai dikerjakan sampai selesai. */
+    /** Belum dikonfirmasi dan sudah lewat batas respons (pelanggaran SLA). */
+    public function getResponseOverdueAttribute(): bool
+    {
+        if ($this->acknowledged_at || in_array($this->status, self::FINISHED_STATUSES, true)) {
+            return false;
+        }
+
+        $deadline = $this->response_deadline;
+
+        return $deadline ? now()->greaterThan($deadline) : false;
+    }
+
+    /** Umur tiket dalam menit JAM KERJA (sampai selesai, atau sampai sekarang). */
+    public function getAgeWorkingMinutesAttribute(): ?int
+    {
+        if (!$this->created_at) {
+            return null;
+        }
+
+        return WorkingHours::minutesBetween($this->created_at, $this->resolved_at ?? now());
+    }
+
+    /** Umur tiket dalam jam kerja (dibulatkan 1 desimal). */
+    public function getAgeWorkingHoursAttribute(): float
+    {
+        return round(($this->age_working_minutes ?? 0) / 60, 1);
+    }
+
+    /** Tingkat "menggantung": ok / warning / danger (alarm internal, bukan SLA). */
+    public function getStaleLevelAttribute(): string
+    {
+        if (in_array($this->status, self::FINISHED_STATUSES, true)) {
+            return 'ok';
+        }
+
+        $minutes = $this->age_working_minutes ?? 0;
+        $danger = ((int) config('ams.stale_danger_hours', 24)) * 60;
+        $warning = ((int) config('ams.stale_warning_hours', 8)) * 60;
+
+        if ($minutes >= $danger) {
+            return 'danger';
+        }
+
+        if ($minutes >= $warning) {
+            return 'warning';
+        }
+
+        return 'ok';
+    }
+
+    /** Durasi pengerjaan (menit JAM KERJA) dari mulai dikerjakan sampai selesai. */
     public function getWorkMinutesAttribute(): ?int
     {
         if (!$this->started_at || !$this->resolved_at) {
             return null;
         }
 
-        return (int) $this->started_at->diffInMinutes($this->resolved_at);
+        return WorkingHours::minutesBetween($this->started_at, $this->resolved_at);
     }
 
-    /** Total durasi layanan (menit) dari dilaporkan sampai selesai. */
+    /** Total durasi layanan (menit JAM KERJA) dari dilaporkan sampai selesai. */
     public function getTotalMinutesAttribute(): ?int
     {
         if (!$this->resolved_at || !$this->created_at) {
             return null;
         }
 
-        return (int) $this->created_at->diffInMinutes($this->resolved_at);
+        return WorkingHours::minutesBetween($this->created_at, $this->resolved_at);
     }
 
     /** Tepat waktu atau tidak (dibandingkan tanggal target SLA). */
