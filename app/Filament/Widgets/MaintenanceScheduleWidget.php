@@ -119,6 +119,7 @@ class MaintenanceScheduleWidget extends BaseWidget
                             'priority' => 'medium',
                             'status' => 'scheduled',
                             'assigned_to' => Auth::id() ?: 1,
+                            'created_by' => Auth::id(),
                         ]);
 
                         Notification::make()

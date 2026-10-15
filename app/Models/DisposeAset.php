@@ -95,11 +95,24 @@ class DisposeAset extends Model
 
     public static function generateDisposalNumber(): string
     {
-        $year = date('Y');
-        $month = date('m');
-        $count = self::whereYear('created_at', $year)->whereMonth('created_at', $month)->count() + 1;
-        $num = str_pad($count, 3, '0', STR_PAD_LEFT);
+        $prefix = 'DISP/IT/' . date('Y') . '/' . date('m') . '/';
 
-        return "DISP/IT/{$year}/{$month}/{$num}";
+        // Dulu memakai COUNT(*) â€” nomor bisa duplikat setelah ada record dihapus
+        // (disposal_number UNIQUE). Sekarang ambil nomor terbesar + cari yang kosong.
+        $used = self::query()
+            ->where('disposal_number', 'like', $prefix . '%')
+            ->pluck('disposal_number')
+            ->filter()
+            ->map(fn ($number) => (int) preg_replace('/\D/', '', substr((string) $number, strlen($prefix))))
+            ->all();
+
+        $next = $used === [] ? 1 : (max($used) + 1);
+
+        do {
+            $candidate = $prefix . str_pad((string) $next, 3, '0', STR_PAD_LEFT);
+            $next++;
+        } while (in_array((int) substr($candidate, strlen($prefix)), $used, true));
+
+        return $candidate;
     }
 }

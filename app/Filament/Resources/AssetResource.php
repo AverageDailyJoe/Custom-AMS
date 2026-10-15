@@ -364,6 +364,7 @@ class AssetResource extends Resource
                                 'priority' => 'high',
                                 'status' => 'open',
                                 'assigned_to' => \Illuminate\Support\Facades\Auth::id() ?: 1,
+                                'created_by' => \Illuminate\Support\Facades\Auth::id(),
                             ]);
                             \Filament\Notifications\Notification::make()->title("Tiket {$ticket->ticket_number} Dibuat")->success()->send();
                         }),
@@ -394,6 +395,7 @@ class AssetResource extends Resource
                             'priority' => 'medium',
                             'status' => 'scheduled',
                             'assigned_to' => \Illuminate\Support\Facades\Auth::id() ?: 1,
+                            'created_by' => \Illuminate\Support\Facades\Auth::id(),
                         ]);
 
                         Notification::make()

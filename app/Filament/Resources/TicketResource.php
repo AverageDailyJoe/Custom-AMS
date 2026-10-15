@@ -296,13 +296,33 @@ class TicketResource extends Resource
                                 'rescheduled' => 'Rescheduled (Jadwal Diubah)',
                                 'resolved' => 'Resolved (Selesai Dikerjakan IT)',
                                 'closed' => 'Closed (Ditutup)',
+                                'cancelled' => 'Cancelled (Dibatalkan / Duplikat / Tidak Valid)',
                             ])
                             ->default('open')
                             ->required(),
 
+                        Forms\Components\DateTimePicker::make('acknowledged_at')
+                            ->label('Dikonfirmasi Diterima IT')
+                            ->disabled()
+                            ->helperText('Terisi otomatis oleh sistem (bukti konfirmasi < 30 menit).'),
+
+                        Forms\Components\DateTimePicker::make('started_at')
+                            ->label('Mulai Dikerjakan')
+                            ->disabled()
+                            ->helperText('Terisi otomatis saat status menjadi In Progress.'),
+
                         Forms\Components\DateTimePicker::make('resolved_at')
-                            ->label('Waktu Selesai (Resolved At)'),
+                            ->label('Waktu Selesai (Resolved At)')
+                            ->disabled()
+                            ->helperText('Terisi otomatis saat status menjadi Resolved.'),
                     ]),
+
+                    Forms\Components\Textarea::make('cancel_reason')
+                        ->label('Alasan Pembatalan Tiket')
+                        ->placeholder('Misal: laporan ganda / duplikat, bukan kendala IT, dibatalkan pelapor')
+                        ->rows(2)
+                        ->required(fn (Forms\Get $get) => $get('status') === 'cancelled')
+                        ->visible(fn (Forms\Get $get) => $get('status') === 'cancelled'),
 
                     Forms\Components\Textarea::make('reschedule_reason')
                         ->label('Alasan Perubahan / Penundaan Jadwal (Jika Rescheduled)')
@@ -312,7 +332,9 @@ class TicketResource extends Resource
                     Forms\Components\Textarea::make('resolution_notes')
                         ->label('Catatan Hasil Pengerjaan IT / Solusi')
                         ->placeholder('Tuliskan langkah perbaikan yang telah dilakukan...')
-                        ->rows(3),
+                        ->rows(3)
+                        ->required(fn (Forms\Get $get) => in_array($get('status'), ['resolved', 'closed'], true))
+                        ->helperText('Wajib diisi saat status diselesaikan â€” ini bukti pekerjaan untuk audit.'),
 
                     Forms\Components\FileUpload::make('it_attachments')
                         ->label('Upload Foto / Bukti Hasil Perbaikan (Staff IT)')
@@ -396,6 +418,7 @@ class TicketResource extends Resource
                         'rescheduled' => 'warning',
                         'resolved' => 'success',
                         'closed' => 'success',
+                        'cancelled' => 'gray',
                     })
                     ->formatStateUsing(fn (string $state) => match ($state) {
                         'open' => 'Open',
@@ -405,7 +428,21 @@ class TicketResource extends Resource
                         'rescheduled' => 'Rescheduled',
                         'resolved' => 'Resolved',
                         'closed' => 'Closed',
+                        'cancelled' => 'Dibatalkan',
                     }),
+
+                Tables\Columns\TextColumn::make('response_minutes')
+                    ->label('Respons IT')
+                    ->badge()
+                    ->suffix(' mnt')
+                    ->placeholder('belum dikonfirmasi')
+                    ->color(fn ($state) => match (true) {
+                        $state === null => 'gray',
+                        $state <= 30 => 'success',
+                        $state <= 120 => 'warning',
+                        default => 'danger',
+                    })
+                    ->tooltip('Selisih waktu dari tiket dilaporkan sampai dikonfirmasi diterima IT'),
             ])
             ->defaultSort('scheduled_date', 'asc')
             ->filters([
@@ -418,6 +455,7 @@ class TicketResource extends Resource
                         'rescheduled' => 'Rescheduled',
                         'resolved' => 'Resolved',
                         'closed' => 'Closed',
+                        'cancelled' => 'Dibatalkan',
                     ]),
 
                 Tables\Filters\SelectFilter::make('category')
@@ -481,8 +519,50 @@ class TicketResource extends Resource
                     ->url(fn ($record) => route('tickets.pdf', $record))
                     ->openUrlInNewTab(),
 
+                Tables\Actions\Action::make('konfirmasi_terima')
+                    ->label('Konfirmasi Terima')
+                    ->icon('heroicon-o-hand-thumb-up')
+                    ->color('info')
+                    ->visible(fn (Ticket $record) => $record->acknowledged_at === null
+                        && !in_array($record->status, ['resolved', 'closed', 'cancelled'], true))
+                    ->requiresConfirmation()
+                    ->modalHeading('Konfirmasi tiket diterima & akan ditangani IT?')
+                    ->modalDescription('Waktu konfirmasi ini dicatat otomatis sebagai bukti respons IT (target PROTAP: < 30 menit).')
+                    ->action(function (Ticket $record) {
+                        $record->update(['acknowledged_at' => now()]);
+
+                        Notification::make()
+                            ->title("Tiket {$record->ticket_number} dikonfirmasi diterima")
+                            ->body('Waktu respons tercatat otomatis.')
+                            ->success()
+                            ->send();
+                    }),
+
+                Tables\Actions\Action::make('batalkan')
+                    ->label('Batalkan')
+                    ->icon('heroicon-o-no-symbol')
+                    ->color('gray')
+                    ->visible(fn (Ticket $record) => !in_array($record->status, ['closed', 'cancelled'], true))
+                    ->form([
+                        Forms\Components\Textarea::make('cancel_reason')
+                            ->label('Alasan Pembatalan')
+                            ->placeholder('Misal: laporan ganda, bukan kendala IT, dibatalkan pelapor')
+                            ->required()
+                            ->rows(3),
+                    ])
+                    ->action(function (Ticket $record, array $data) {
+                        $record->update([
+                            'status' => 'cancelled',
+                            'cancel_reason' => $data['cancel_reason'],
+                        ]);
+
+                        Notification::make()
+                            ->title("Tiket {$record->ticket_number} dibatalkan")
+                            ->warning()
+                            ->send();
+                    }),
+
                 Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
             ]);
     }
 
