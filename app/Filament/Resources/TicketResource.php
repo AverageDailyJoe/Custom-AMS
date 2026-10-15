@@ -460,6 +460,13 @@ class TicketResource extends Resource
                         default => 'success',
                     })
                     ->tooltip(fn (Ticket $record) => 'Umur: ' . $record->age_working_hours . ' jam kerja (alarm internal, bukan SLA)'),
+
+                Tables\Columns\TextColumn::make('reschedule_count')
+                    ->label('Ubah Jadwal')
+                    ->badge()
+                    ->formatStateUsing(fn ($state) => ((int) $state) > 0 ? ((int) $state) . 'x' : '-')
+                    ->color(fn ($state) => ((int) $state) >= 2 ? 'warning' : 'gray')
+                    ->tooltip('Berapa kali jadwal tiket ini diubah'),
             ])
             ->defaultSort('scheduled_date', 'asc')
             ->filters([
@@ -520,11 +527,16 @@ class TicketResource extends Resource
                             'scheduled_date' => $data['scheduled_date'],
                             'scheduled_time_slot' => $data['scheduled_time_slot'],
                             'reschedule_reason' => $data['reschedule_reason'],
-                            'status' => 'rescheduled',
+                            // Status TIDAK ditimpa. Dulu diubah menjadi 'rescheduled' sehingga
+                            // status pengerjaan (in_progress/pending_sparepart) hilang.
+                            // Hanya tiket yang masih 'open' yang dinaikkan menjadi 'scheduled'.
+                            'status' => $record->status === 'open' ? 'scheduled' : $record->status,
+                            'reschedule_count' => (int) ($record->reschedule_count ?? 0) + 1,
                         ]);
 
                         Notification::make()
                             ->title("Jadwal Tiket {$record->ticket_number} berhasil diperbarui")
+                            ->body('Status pengerjaan tidak diubah. Perubahan jadwal ke-' . ((int) ($record->reschedule_count ?? 0) + 1) . '.')
                             ->success()
                             ->send();
                     }),
