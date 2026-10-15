@@ -38,6 +38,9 @@ class Ticket extends Model
         'acknowledged_at',
         'started_at',
         'resolved_at',
+        'closed_at',
+        'closing_note',
+        'closing_attachments',
         'cancelled_at',
         'cancel_reason',
         'reschedule_reason',
@@ -56,6 +59,8 @@ class Ticket extends Model
         'acknowledged_at' => 'datetime',
         'started_at' => 'datetime',
         'resolved_at' => 'datetime',
+        'closed_at' => 'datetime',
+        'closing_attachments' => 'array',
         'cancelled_at' => 'datetime',
         'attachments' => 'array',
         'it_attachments' => 'array',
@@ -84,6 +89,11 @@ class Ticket extends Model
             // Selesai dikerjakan
             if (in_array($status, ['resolved', 'closed'], true) && !$ticket->resolved_at) {
                 $ticket->resolved_at = now();
+            }
+
+            // Ditutup (closing) - waktu penutupan direkam otomatis
+            if ($status === 'closed' && !$ticket->closed_at) {
+                $ticket->closed_at = now();
             }
 
             // Dibatalkan (bukan dihapus)

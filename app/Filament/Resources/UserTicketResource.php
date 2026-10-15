@@ -97,7 +97,7 @@ class UserTicketResource extends Resource
                 ]),
 
             Forms\Components\Section::make('Detail Kendala & Bukti Foto')
-                ->description('Jelaskan masalah yang dialami serta sertakan tangkapan layar/foto jika ada')
+                ->description('Jelaskan masalah yang dialami serta sertakan tangkapan layar/foto jika ada. Prioritas penanganan akan ditentukan oleh Staff IT.')
                 ->schema([
                     Forms\Components\Grid::make(2)->schema([
                         Forms\Components\Select::make('category')
@@ -114,16 +114,8 @@ class UserTicketResource extends Resource
                             ->default('hardware')
                             ->required(),
 
-                        Forms\Components\Select::make('priority')
-                            ->label('Prioritas Kendala')
-                            ->options([
-                                'low' => 'Low (Rendah / SLA 3 Hari Kerja)',
-                                'medium' => 'Medium (Sedang / SLA 2 Hari Kerja)',
-                                'high' => 'High (Tinggi / SLA 1 Hari Kerja)',
-                                'critical' => 'Critical / Emergency (SLA Hari Ini)',
-                            ])
-                            ->default('medium')
-                            ->required(),
+                        // Prioritas TIDAK dipilih pelapor - ditentukan Staff IT setelah laporan diterima.
+                        Forms\Components\Hidden::make('priority')->default('medium'),
                     ]),
 
                     Forms\Components\TextInput::make('subject')

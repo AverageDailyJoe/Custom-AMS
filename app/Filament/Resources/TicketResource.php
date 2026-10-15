@@ -182,6 +182,7 @@ class TicketResource extends Resource
                             ->default('medium')
                             ->required()
                             ->live()
+                            ->helperText('Prioritas ditentukan oleh Staff IT (pelapor tidak memilih prioritas). Mengubah prioritas otomatis menghitung ulang target SLA.')
                             ->afterStateUpdated(function (Forms\Get $get, Forms\Set $set, ?string $state) {
                                 $schedDate = $get('scheduled_date') ? \Carbon\Carbon::parse($get('scheduled_date')) : \Carbon\Carbon::now();
                                 $days = match ($state) {
@@ -337,12 +338,11 @@ class TicketResource extends Resource
                         ->helperText('Wajib diisi saat status diselesaikan â€” ini bukti pekerjaan untuk audit.'),
 
                     Forms\Components\FileUpload::make('it_attachments')
-                        ->label('Upload Foto / Bukti Hasil Perbaikan (Staff IT)')
+                        ->label('Upload Foto / PDF / Dokumen Bukti Hasil Perbaikan (Staff IT)')
                         ->disk('public')
                         ->directory('ticket-it-attachments')
                         ->visibility('public')
                         ->multiple()
-                        ->image()
                         ->imagePreviewHeight('250')
                         ->openable()
                         ->downloadable()
@@ -351,6 +351,47 @@ class TicketResource extends Resource
                         ->appendFiles()
                         ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
                         ->maxSize(10240),
+                ]),
+
+            Forms\Components\Section::make('Penutupan Tiket (Closing)')
+                ->description('Diisi oleh Staff IT saat tiket ditutup. Pesan closing WAJIB; lampiran opsional (foto, PDF, dokumen, atau arsip).')
+                ->schema([
+                    Forms\Components\DateTimePicker::make('closed_at')
+                        ->label('Waktu Ditutup')
+                        ->disabled()
+                        ->helperText('Terisi otomatis oleh sistem saat status menjadi Closed.'),
+
+                    Forms\Components\Textarea::make('closing_note')
+                        ->label('Pesan Closing')
+                        ->placeholder('Misal: Perbaikan selesai dan sudah diuji bersama pengguna. Unit kembali normal.')
+                        ->rows(3)
+                        ->required(fn (Forms\Get $get) => $get('status') === 'closed')
+                        ->helperText('Wajib diisi saat status Closed.'),
+
+                    Forms\Components\FileUpload::make('closing_attachments')
+                        ->label('Lampiran Closing (Opsional)')
+                        ->disk('public')
+                        ->directory('ticket-closing-attachments')
+                        ->visibility('public')
+                        ->multiple()
+                        ->openable()
+                        ->downloadable()
+                        ->previewable()
+                        ->reorderable()
+                        ->appendFiles()
+                        ->maxSize(10240)
+                        ->acceptedFileTypes([
+                            'image/jpeg', 'image/png', 'image/webp', 'image/gif',
+                            'application/pdf',
+                            'application/msword',
+                            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                            'application/vnd.ms-excel',
+                            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                            'text/plain',
+                            'application/zip',
+                            'application/vnd.rar',
+                        ])
+                        ->helperText('Foto, PDF, dokumen, atau arsip. Maksimal 10 MB per file.'),
                 ]),
         ]);
     }
@@ -559,6 +600,66 @@ class TicketResource extends Resource
                         Notification::make()
                             ->title("Tiket {$record->ticket_number} dibatalkan")
                             ->warning()
+                            ->send();
+                    }),
+
+                Tables\Actions\Action::make('tutup_tiket')
+                    ->label('Tutup Tiket')
+                    ->icon('heroicon-o-lock-closed')
+                    ->color('success')
+                    ->visible(fn (Ticket $record) => !in_array($record->status, ['closed', 'cancelled'], true))
+                    ->fillForm(fn (Ticket $record): array => [
+                        'resolution_notes' => $record->resolution_notes,
+                        'closing_note' => $record->closing_note,
+                    ])
+                    ->form([
+                        Forms\Components\Textarea::make('resolution_notes')
+                            ->label('Catatan Hasil Pengerjaan IT')
+                            ->rows(3)
+                            ->required()
+                            ->helperText('Wajib - catatan pekerjaan yang sudah dilakukan (bukti audit).'),
+
+                        Forms\Components\Textarea::make('closing_note')
+                            ->label('Pesan Closing')
+                            ->rows(3)
+                            ->required()
+                            ->helperText('Wajib - pesan penutupan tiket.'),
+
+                        Forms\Components\FileUpload::make('closing_attachments')
+                            ->label('Lampiran Closing (Opsional)')
+                            ->disk('public')
+                            ->directory('ticket-closing-attachments')
+                            ->visibility('public')
+                            ->multiple()
+                            ->openable()
+                            ->downloadable()
+                            ->previewable()
+                            ->maxSize(10240)
+                            ->acceptedFileTypes([
+                                'image/jpeg', 'image/png', 'image/webp', 'image/gif',
+                                'application/pdf',
+                                'application/msword',
+                                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                                'application/vnd.ms-excel',
+                                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                                'text/plain',
+                                'application/zip',
+                                'application/vnd.rar',
+                            ])
+                            ->helperText('Foto, PDF, dokumen, atau arsip. Maksimal 10 MB per file.'),
+                    ])
+                    ->action(function (Ticket $record, array $data) {
+                        $record->update([
+                            'status' => 'closed',
+                            'resolution_notes' => $data['resolution_notes'],
+                            'closing_note' => $data['closing_note'],
+                            'closing_attachments' => $data['closing_attachments'] ?? $record->closing_attachments,
+                        ]);
+
+                        Notification::make()
+                            ->title("Tiket {$record->ticket_number} ditutup")
+                            ->body('Pesan closing dan lampiran tersimpan.')
+                            ->success()
                             ->send();
                     }),
 
