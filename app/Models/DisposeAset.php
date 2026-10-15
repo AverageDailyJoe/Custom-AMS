@@ -97,7 +97,7 @@ class DisposeAset extends Model
     {
         $prefix = 'DISP/IT/' . date('Y') . '/' . date('m') . '/';
 
-        // Dulu memakai COUNT(*) â€” nomor bisa duplikat setelah ada record dihapus
+        // Dulu memakai COUNT(*) — nomor bisa duplikat setelah ada record dihapus
         // (disposal_number UNIQUE). Sekarang ambil nomor terbesar + cari yang kosong.
         $used = self::query()
             ->where('disposal_number', 'like', $prefix . '%')

@@ -295,7 +295,7 @@ class TicketResource extends Resource
                         ->placeholder('Tuliskan langkah perbaikan yang telah dilakukan...')
                         ->rows(3)
                         ->required(fn (Forms\Get $get) => in_array($get('status'), ['resolved', 'closed'], true))
-                        ->helperText('Wajib diisi saat status diselesaikan â€” ini bukti pekerjaan untuk audit.'),
+                        ->helperText('Wajib diisi saat status diselesaikan — ini bukti pekerjaan untuk audit.'),
 
                     Forms\Components\FileUpload::make('it_attachments')
                         ->label('Upload Foto / PDF / Dokumen Bukti Hasil Perbaikan (Staff IT)')
