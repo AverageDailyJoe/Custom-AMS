@@ -41,8 +41,12 @@ class UserPanelProvider extends PanelProvider
             ->id('user')
             ->path('user')
             ->login(\App\Filament\Pages\Auth\CustomLogin::class)
-            ->registration(\App\Filament\Pages\Auth\CustomRegister::class) // role dipaksa 'user' (jangan jadi admin)
-                             // OTP disabled sementara, pakai registrasi manual Filament
+            // Registrasi mandiri DINONAKTIFKAN (20 Okt 2026): halaman /user/register
+            // terbuka untuk umum tanpa batasan domain, dan setiap akun baru langsung
+            // bisa mengakses route export/rekap yang saat itu hanya butuh login.
+            // Pembuatan akun sekarang lewat admin (/admin/users) atau alur OTP
+            // berdomain korporat di /register.
+            // ->registration(\App\Filament\Pages\Auth\CustomRegister::class)
             ->passwordReset()  // OTP disabled sementara, pakai reset password manual Filament
             ->brandName('GTK Portal - Service User')
             ->brandLogo(fn () => asset('images/logo.png'))
