@@ -93,11 +93,14 @@ Route::get('/storage/{path}', function ($path) {
     return response()->file($filePath);
 })->where('path', '.*')->name('storage.file');
 
-// Routes Registrasi & OTP dengan Protection Rate Limiting (Throttle 3x/menit)
-Route::get('/register', [OtpRegisterController::class, 'showRegisterForm'])->name('register');
-Route::post('/register', [OtpRegisterController::class, 'register'])->middleware('throttle:3,1');
-Route::get('/register/verify-otp', [OtpRegisterController::class, 'showVerifyForm'])->name('otp.verify.show');
-Route::post('/register/verify-otp', [OtpRegisterController::class, 'verify'])->name('otp.verify')->middleware('throttle:5,1');
+// Registrasi mandiri DINONAKTIFKAN (20 Okt 2026).
+// Alasan: jalur pendaftaran publik dipakai untuk membuat akun tanpa kontrol.
+// Pembuatan akun sekarang hanya lewat admin: /admin/users.
+// Nama route tetap didaftarkan (tapi selalu 404) supaya route('register') di
+// view lama tidak melempar RouteNotFoundException.
+Route::any('/register', fn () => abort(404))->name('register');
+Route::any('/register/verify-otp', fn () => abort(404))->name('otp.verify.show');
+Route::any('/register/verify', fn () => abort(404))->name('otp.verify');
 
 // Routes Reset Password & OTP dengan Protection Rate Limiting (Throttle 3x/menit)
 Route::get('/forgot-password', [OtpResetPasswordController::class, 'showForgotPasswordForm'])->name('password.request');
