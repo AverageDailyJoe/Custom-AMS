@@ -58,7 +58,11 @@ class CheckTicketSla extends Command
             return self::SUCCESS;
         }
 
-        $recipients = User::query()->where('role', 'admin')->get();
+        // Penerima = admin DAN teknisi IT (role it_staff). Dulu hanya role 'admin',
+        // sehingga teknisi yang justru mengerjakan tiket tidak pernah menerima pengingat SLA.
+        $recipients = User::query()
+            ->whereIn('role', ['admin', 'it_staff'])
+            ->get();
 
         if ($recipients->isEmpty()) {
             $recipients = User::query()->get();
@@ -78,7 +82,7 @@ class CheckTicketSla extends Command
 
             $body = sprintf(
                 '%s | Lapor %s | Batas respons %s | Pelapor: %s | %s',
-                $late ? "LEWAT {$lateMinutes} menit kerja" : 'Batas respons tinggal sedikit lagi',
+                $late ? 'LEWAT ' . self::humanizeWorkingMinutes($lateMinutes) : 'Batas respons tinggal sedikit lagi',
                 $ticket->created_at?->format('d M H:i') ?? '-',
                 $ticket->response_due_at?->format('d M H:i') ?? '-',
                 $ticket->reporter_name,
@@ -109,5 +113,39 @@ class CheckTicketSla extends Command
         $this->info("Notifikasi dikirim untuk {$tickets->count()} tiket ke {$recipients->count()} staf IT.");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Ubah menit jam kerja menjadi teks yang enak dibaca.
+     * Contoh: 38635 menit -> "80 hari 2 jam 55 menit kerja" (bukan "38635 menit kerja").
+     * 1 hari kerja = panjang jam kerja (default 8 jam: 09:00-17:00).
+     */
+    public static function humanizeWorkingMinutes(int $minutes): string
+    {
+        $minutes = max(0, $minutes);
+
+        $start = config('ams.work_start', '09:00');
+        $end = config('ams.work_end', '17:00');
+        [$startHour, $startMinute] = array_pad(array_map('intval', explode(':', (string) $start)), 2, 0);
+        [$endHour, $endMinute] = array_pad(array_map('intval', explode(':', (string) $end)), 2, 0);
+        $minutesPerDay = max(1, ($endHour * 60 + $endMinute) - ($startHour * 60 + $startMinute));
+
+        $days = intdiv($minutes, $minutesPerDay);
+        $rest = $minutes % $minutesPerDay;
+        $hours = intdiv($rest, 60);
+        $mins = $rest % 60;
+
+        $parts = [];
+        if ($days > 0) {
+            $parts[] = "{$days} hari";
+        }
+        if ($hours > 0) {
+            $parts[] = "{$hours} jam";
+        }
+        if ($mins > 0 || $parts === []) {
+            $parts[] = "{$mins} menit";
+        }
+
+        return implode(' ', $parts) . ' kerja';
     }
 }
