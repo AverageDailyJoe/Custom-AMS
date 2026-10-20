@@ -41,7 +41,8 @@ class UserPanelProvider extends PanelProvider
             ->id('user')
             ->path('user')
             ->login(\App\Filament\Pages\Auth\CustomLogin::class)
-            ->registration()   // OTP disabled sementara, pakai registrasi manual Filament
+            ->registration(\App\Filament\Pages\Auth\CustomRegister::class) // role dipaksa 'user' (jangan jadi admin)
+                             // OTP disabled sementara, pakai registrasi manual Filament
             ->passwordReset()  // OTP disabled sementara, pakai reset password manual Filament
             ->brandName('GTK Portal - Service User')
             ->brandLogo(fn () => asset('images/logo.png'))

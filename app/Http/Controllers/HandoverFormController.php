@@ -63,6 +63,14 @@ class HandoverFormController extends Controller
 
     public function downloadTicket(\App\Models\Ticket $ticket)
     {
+        // User biasa hanya boleh mencetak tiket MILIKNYA SENDIRI.
+        // Admin & staff IT boleh mencetak tiket siapa pun.
+        $user = auth()->user();
+
+        if (! $user || (! $user->isAdmin() && (int) $ticket->created_by !== (int) $user->id)) {
+            abort(403, 'Anda tidak berhak mencetak tiket ini.');
+        }
+
         $ticket->load(['location', 'asset.assetModel.category', 'assignedToUser', 'createdBy']);
         return view('pdf.ticket-form', compact('ticket'));
     }

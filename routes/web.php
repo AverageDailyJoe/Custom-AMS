@@ -54,6 +54,14 @@ Route::get('/user/login', function () {
 Route::get('/verify/{token}', [\App\Http\Controllers\AssetVerificationController::class, 'show'])->name('asset.verify');
 
 Route::middleware(['auth'])->group(function () {
+    // Boleh diakses user biasa, TAPI hanya untuk tiket miliknya sendiri
+    // (kepemilikan dicek di HandoverFormController::downloadTicket).
+    Route::get('/admin/tickets/{ticket}/pdf', [HandoverFormController::class, 'downloadTicket'])->name('tickets.pdf');
+});
+
+// Route khusus admin & staff IT. Sebelumnya hanya 'auth', sehingga user biasa
+// bisa mengunduh rekap aset, rekap tiket, form serah terima karyawan, dll.
+Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsAdmin::class])->group(function () {
     Route::get('/admin/checkouts/{checkout}/pdf-handover', [HandoverFormController::class, 'downloadHandover'])->name('checkouts.pdf-handover');
     Route::get('/admin/checkouts/{checkout}/pdf-return', [HandoverFormController::class, 'downloadReturn'])->name('checkouts.pdf-return');
     Route::get('/admin/berita-acaras/{beritaAcara}/pdf', [HandoverFormController::class, 'downloadBeritaAcara'])->name('berita-acaras.pdf');
@@ -63,7 +71,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/admin/dispose-asets/{disposeAset}/pdf', [HandoverFormController::class, 'downloadDisposal'])->name('dispose-asets.pdf');
     Route::get('/admin/dispose-asets/{disposeAset}/pdf-serah-terima', [HandoverFormController::class, 'downloadSerahTerimaDisposal'])->name('dispose-asets.pdf-serah-terima');
     Route::get('/admin/dispose-asets/{disposeAset}/pdf-quotation', [HandoverFormController::class, 'downloadQuotationDisposal'])->name('dispose-asets.pdf-quotation');
-    Route::get('/admin/tickets/{ticket}/pdf', [HandoverFormController::class, 'downloadTicket'])->name('tickets.pdf');
     Route::get('/admin/rekap-aset/pdf', [HandoverFormController::class, 'downloadRekapAset'])->name('rekap-aset.pdf');
     Route::get('/admin/rekap-aset/excel', [HandoverFormController::class, 'exportAsetExcel'])->name('rekap-aset.excel');
     Route::get('/admin/rekap-tiket/pdf', [HandoverFormController::class, 'downloadRekapTiket'])->name('rekap-tiket.pdf');
@@ -71,7 +78,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/admin/rekap-penambahan-aset/excel', [\App\Http\Controllers\RekapPenambahanAsetController::class, 'export'])->name('rekap-penambahan-aset.excel');
     Route::get('/admin/assets/sticker-103', [HandoverFormController::class, 'downloadSticker103'])->name('assets.sticker-103.bulk');
     Route::get('/admin/assets/{asset}/sticker-103', [HandoverFormController::class, 'downloadSticker103'])->name('assets.sticker-103');
-
 });
 
 

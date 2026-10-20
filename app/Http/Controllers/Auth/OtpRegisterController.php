@@ -114,6 +114,8 @@ class OtpRegisterController extends Controller
             'name' => $registerData['name'],
             'email' => $registerData['email'],
             'password' => $registerData['password'],
+            // Keamanan: tanpa ini role jatuh ke default kolom ('admin').
+            'role' => 'user',
             'email_verified_at' => now(),
         ]);
 
