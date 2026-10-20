@@ -8,13 +8,15 @@ class HandoverFormController extends Controller
 {
     public function downloadHandover(Checkout $checkout)
     {
-        $checkout->load(['asset.assetModel.category', 'asset.location', 'checkedOutByUser', 'checkedInByUser']);
+        // 'location' = snapshot lokasi pada transaksi checkout (asset.location bisa
+        // sudah dikosongkan setelah checkin).
+        $checkout->load(['asset.assetModel.category', 'asset.location', 'location', 'checkedOutByUser', 'checkedInByUser']);
         return view('pdf.handover-form', compact('checkout'));
     }
 
     public function downloadReturn(Checkout $checkout)
     {
-        $checkout->load(['asset.assetModel.category', 'asset.location', 'checkedOutByUser', 'checkedInByUser']);
+        $checkout->load(['asset.assetModel.category', 'asset.location', 'location', 'checkedOutByUser', 'checkedInByUser']);
         return view('pdf.return-form', compact('checkout'));
     }
 
