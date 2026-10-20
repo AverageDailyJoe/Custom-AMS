@@ -22,8 +22,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Force HTTPS & Server HTTPS flag - app berjalan di balik Nginx / Cloudflare reverse proxy
-        URL::forceScheme('https');
-        request()->server->set('HTTPS', 'on');
+        // Force HTTPS & Server HTTPS flag - app berjalan di balik Nginx / Cloudflare reverse proxy.
+        // DEFAULT: selalu aktif (perilaku production tidak berubah).
+        // Untuk development lokal (`php artisan serve` di http://127.0.0.1:8000),
+        // set FORCE_HTTPS=false di .env supaya tidak dialihkan paksa ke https.
+        $forceHttps = filter_var(env('FORCE_HTTPS', true), FILTER_VALIDATE_BOOL);
+
+        if ($forceHttps) {
+            URL::forceScheme('https');
+            request()->server->set('HTTPS', 'on');
+        }
     }
 }
