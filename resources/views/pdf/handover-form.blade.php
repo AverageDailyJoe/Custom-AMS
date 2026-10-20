@@ -252,8 +252,7 @@
             <tr>
                 <th>DEPARTEMEN / LOKASI</th>
                 <td>{{ $checkout->department ?: ($checkout->asset->department ?? '-') }} -
-                    {{ $checkout->location?->name ?? ($checkout->asset->location?->name ?? '-') }}
-                    ({{ $checkout->room ?: ($checkout->asset->room ?? '-') }})</td>
+                    {{ $checkout->location?->name ?? ($checkout->asset->location?->name ?? '-') }}</td>
             </tr>
             <tr>
                 <th>ID INVENTARIS (TAG)</th>
