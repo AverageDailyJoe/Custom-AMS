@@ -351,7 +351,7 @@ class TicketResource extends Resource
                             'application/zip',
                             'application/vnd.rar',
                         ])
-                        ->helperText('Foto, PDF, dokumen, atau arsip. Maksimal 10 MB per file.'),
+                        ->helperText('Foto, PDF, dokumen, atau arsip. Maksimal 20 MB per file.'),
                 ]),
         ]);
     }
@@ -634,7 +634,7 @@ class TicketResource extends Resource
                                 'application/zip',
                                 'application/vnd.rar',
                             ])
-                            ->helperText('Foto, PDF, dokumen, atau arsip. Maksimal 10 MB per file.'),
+                            ->helperText('Foto, PDF, dokumen, atau arsip. Maksimal 20 MB per file.'),
                     ])
                     ->action(function (Ticket $record, array $data) {
                         $record->update([
