@@ -209,7 +209,7 @@ class TicketResource extends Resource
                         ->reorderable()
                         ->appendFiles()
                         ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
-                        ->maxSize(10240),
+                        ->maxSize(20480),
                 ]),
 
             Forms\Components\Section::make('Penjadwalan & Penugasan IT (Dikelola Staf IT)')
@@ -310,7 +310,7 @@ class TicketResource extends Resource
                         ->reorderable()
                         ->appendFiles()
                         ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
-                        ->maxSize(10240),
+                        ->maxSize(20480),
                 ]),
 
             Forms\Components\Section::make('Penutupan Tiket (Closing)')
@@ -339,7 +339,7 @@ class TicketResource extends Resource
                         ->previewable()
                         ->reorderable()
                         ->appendFiles()
-                        ->maxSize(10240)
+                        ->maxSize(20480)
                         ->acceptedFileTypes([
                             'image/jpeg', 'image/png', 'image/webp', 'image/gif',
                             'application/pdf',
@@ -622,7 +622,7 @@ class TicketResource extends Resource
                             ->openable()
                             ->downloadable()
                             ->previewable()
-                            ->maxSize(10240)
+                            ->maxSize(20480)
                             ->acceptedFileTypes([
                                 'image/jpeg', 'image/png', 'image/webp', 'image/gif',
                                 'application/pdf',

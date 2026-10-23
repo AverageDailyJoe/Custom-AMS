@@ -242,7 +242,7 @@ class AssetResource extends Resource
                         ->reorderable()
                         ->appendFiles()
                         ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
-                        ->maxSize(10240)
+                        ->maxSize(20480)
                         ->openable()
                         ->downloadable()
                         ->columnSpanFull(),
@@ -447,7 +447,7 @@ class AssetResource extends Resource
                             ->reorderable()
                             ->appendFiles()
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
-                            ->maxSize(10240)
+                            ->maxSize(20480)
                             ->openable()
                             ->downloadable(),
                     ])
@@ -525,7 +525,7 @@ class AssetResource extends Resource
                             ->reorderable()
                             ->appendFiles()
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
-                            ->maxSize(10240)
+                            ->maxSize(20480)
                             ->openable()
                             ->downloadable(),
                     ])

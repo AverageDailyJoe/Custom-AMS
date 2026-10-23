@@ -39,7 +39,7 @@ class EditAsset extends EditRecord
                         ->reorderable()
                         ->appendFiles()
                         ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
-                        ->maxSize(10240)
+                        ->maxSize(20480)
                         ->openable()
                         ->downloadable()
                         ->default(fn () => $this->getRecord()->attachments),

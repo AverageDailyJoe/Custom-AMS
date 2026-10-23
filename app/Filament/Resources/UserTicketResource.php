@@ -143,7 +143,7 @@ class UserTicketResource extends Resource
                         ->reorderable()
                         ->appendFiles()
                         ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
-                        ->maxSize(10240),
+                        ->maxSize(20480),
                 ]),
         ]);
     }

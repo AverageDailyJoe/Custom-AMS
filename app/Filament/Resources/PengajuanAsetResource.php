@@ -322,7 +322,7 @@ class PengajuanAsetResource extends Resource
                         ->image()
                         ->imagePreviewHeight('250')
                         ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
-                        ->maxSize(10240),
+                        ->maxSize(20480),
                 ]),
         ]);
     }
