@@ -382,7 +382,14 @@ class PengajuanAsetResource extends Resource
                 Tables\Columns\TextColumn::make('title')
                     ->label('Judul Pengajuan')
                     ->searchable()
-                    ->limit(28),
+                    // Judul = kolom terpenting. Beri lebar minimum agar tidak
+                    // menyempit, izinkan maksimal ~2 baris, dan sediakan tooltip
+                    // untuk judul yang sangat panjang.
+                    ->wrap()
+                    ->limit(80)
+                    ->tooltip(fn ($record) => $record->title)
+                    ->extraHeaderAttributes(['style' => 'min-width: 340px;'])
+                    ->extraCellAttributes(['style' => 'min-width: 340px;']),
 
                 Tables\Columns\TextColumn::make('requester_name')
                     ->label('Pemohon')
@@ -536,20 +543,27 @@ class PengajuanAsetResource extends Resource
                     }),
             ])
             ->actions([
-                Tables\Actions\Action::make('pdf_ppb')
-                    ->label('Cetak PPB')
-                    ->icon('heroicon-o-document-text')
-                    ->color('warning')
-                    ->url(fn ($record) => route('pengajuan-asets.pdf-ppb', $record))
-                    ->openUrlInNewTab(),
-                Tables\Actions\Action::make('pdf_lbs')
-                    ->label('Cetak LBS')
-                    ->icon('heroicon-o-clipboard-document-check')
-                    ->color('info')
-                    ->url(fn ($record) => route('pengajuan-asets.pdf-lbs', $record))
-                    ->openUrlInNewTab(),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                // Dua aksi cetak digabung dalam satu dropdown agar kolom aksi
+                // tidak memakan lebar dan tidak terpotong di layar 1920px.
+                Tables\Actions\ActionGroup::make([
+                    Tables\Actions\Action::make('pdf_ppb')
+                        ->label('Cetak PPB')
+                        ->icon('heroicon-o-document-text')
+                        ->url(fn ($record) => route('pengajuan-asets.pdf-ppb', $record))
+                        ->openUrlInNewTab(),
+                    Tables\Actions\Action::make('pdf_lbs')
+                        ->label('Cetak LBS')
+                        ->icon('heroicon-o-clipboard-document-check')
+                        ->url(fn ($record) => route('pengajuan-asets.pdf-lbs', $record))
+                        ->openUrlInNewTab(),
+                    Tables\Actions\EditAction::make(),
+                    Tables\Actions\DeleteAction::make(),
+                ])
+                    ->label('Aksi')
+                    ->icon('heroicon-m-ellipsis-horizontal')
+                    ->color('gray')
+                    ->iconButton()
+                    ->tooltip('Aksi'),
             ]);
     }
 

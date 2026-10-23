@@ -53,6 +53,9 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->path('admin')
             ->login(\App\Filament\Pages\Auth\CustomLogin::class)
+            // Tabel pengajuan/tiket punya banyak kolom; batas 1280px default membuat
+            // kolom kanan (Status, LBS) terpotong. Pakai lebar penuh.
+            ->maxContentWidth(\Filament\Support\Enums\MaxWidth::Full)
             ->brandName('AMS')
             ->brandLogo(fn () => asset('images/logo.png'))
             ->brandLogoHeight('2.5rem')
