@@ -48,6 +48,12 @@ class UserResource extends Resource
                 ->default('user')
                 ->required(),
 
+            Forms\Components\TextInput::make('position')
+                ->label('Jabatan')
+                ->placeholder('Contoh: Staff IT, IT Support, Supervisor IT')
+                ->helperText('Muncul sebagai jabatan pada form serah terima & pengembalian.')
+                ->maxLength(100),
+
             Forms\Components\TextInput::make('password')
                 ->label('Password')
                 ->password()

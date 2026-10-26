@@ -74,6 +74,32 @@ class Checkout extends Model
         return $this->belongsTo(Location::class);
     }
 
+    /**
+     * Jabatan pemegang aset pada transaksi ini.
+     * Sumber utama checkout.position, fallback ke asset.position (data lama),
+     * dengan pembersihan kata ganda seperti "Operator Operator Produksi".
+     */
+    public function getHolderPositionAttribute(): string
+    {
+        $raw = trim((string) ($this->position ?: $this->asset?->position));
+
+        if ($raw === '') {
+            return '-';
+        }
+
+        $unique = [];
+        foreach (preg_split('/\s+/', $raw) as $word) {
+            if ($word === '') {
+                continue;
+            }
+            if (! in_array(mb_strtolower($word), array_map('mb_strtolower', $unique), true)) {
+                $unique[] = $word;
+            }
+        }
+
+        return implode(' ', $unique) ?: '-';
+    }
+
     public function isActive(): bool
     {
         return $this->checked_in_at === null;

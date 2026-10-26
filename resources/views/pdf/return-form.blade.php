@@ -253,6 +253,15 @@
                 <td><strong>{{ $checkout->checkedInByUser?->name ?? ($checkout->checkedOutByUser?->name ?? 'IT Staff') }}</strong>
                 </td>
             </tr>
+
+            <tr>
+                <th>JABATAN PENYERAH (PIHAK PERTAMA)</th>
+                <td>{{ $checkout->holder_position }}</td>
+            </tr>
+            <tr>
+                <th>JABATAN PENERIMA (PIHAK KEDUA)</th>
+                <td>{{ $checkout->checkedInByUser?->position ?: ($checkout->checkedOutByUser?->position ?: 'Staff IT') }}</td>
+            </tr>
             <tr>
                 <th>ID INVENTARIS (TAG)</th>
                 <td><strong>{{ $checkout->asset->asset_tag }}</strong></td>
@@ -366,7 +375,7 @@
                     <p>Dibuat Oleh,<br><strong>IT STAFF (PIHAK KEDUA)</strong></p>
                     <div class="sig-space"></div>
                     <p><u>( {{ $checkout->checkedInByUser?->name ?? ($checkout->checkedOutByUser?->name ?? 'IT Staff') }}
-                            )</u><br><small></small></p>
+                            )</u><br><small>{{ $checkout->checkedInByUser?->position ?: ($checkout->checkedOutByUser?->position ?: 'Staff IT') }}</small></p>
                 </td>
                 <td>
                     <p>Diterima Oleh,<br><strong>PENGGUNA (PIHAK PERTAMA)</strong></p>
