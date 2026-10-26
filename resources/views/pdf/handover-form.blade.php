@@ -243,7 +243,6 @@
                 </td>
                 <td style="width: 78%;">
                     <div class="doc-title">{{ $title }}</div>
-                    <div class="doc-sub">PT GONDOWANGI TRADISIONAL KOSMETIKA &middot; DEPARTEMEN IT</div>
                 </td>
             </tr>
         </table>
