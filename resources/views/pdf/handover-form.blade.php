@@ -405,16 +405,16 @@
         <table class="sig">
             <tr>
                 <td>Dibuat,</td>
-                <td>Menyetujui,</td>
                 <td>Diterima,</td>
+                <td>Menyetujui,</td>
             </tr>
             <tr>
                 <td colspan="3" class="space"></td>
             </tr>
             <tr>
                 <td class="name">( {{ $officerName }} )</td>
-                <td class="name">( {{ $asset?->approver_name ?? ($checkout->approver_name ?? 'SETYADI CANDRAWINATA') }} )</td>
                 <td class="name">( {{ $checkout->primary_user ?? 'Pengguna Unit' }} )</td>
+                <td class="name">( {{ $asset?->approver_name ?? ($checkout->approver_name ?? 'SETYADI CANDRAWINATA') }} )</td>
             </tr>
         </table>
     </div>
