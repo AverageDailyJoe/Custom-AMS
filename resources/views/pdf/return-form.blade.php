@@ -159,11 +159,6 @@
             height: 62px;
         }
 
-        .sig-date {
-            font-size: 10.5px;
-            margin-bottom: 3px;
-        }
-
         .sig .name {
             font-weight: bold;
         }
@@ -215,10 +210,6 @@
         ];
         $dayName = $days[$date->format('l')] ?? $date->format('l');
         $monthName = $months[$date->format('F')] ?? $date->format('F');
-
-        // Tanggal cetak untuk kolom "Dibuat" (selalu hari ini)
-        $today = \Carbon\Carbon::now();
-        $todayLabel = $today->format('d') . ' ' . ($months[$today->format('F')] ?? $today->format('F')) . ' ' . $today->format('Y');
 
         // Pihak Pertama = pengawas pekerjaan / staf IT yang menerima pengembalian
         $officer = $checkout->checkedInByUser ?? $checkout->checkedOutByUser;
@@ -369,10 +360,7 @@
 
         <table class="sig">
             <tr>
-                <td>
-                    <div class="sig-date">{{ $todayLabel }}</div>
-                    Dibuat,
-                </td>
+                <td>Dibuat,</td>
                 <td>Pengguna</td>
                 <td>Mengetahui,</td>
             </tr>
