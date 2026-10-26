@@ -207,7 +207,9 @@
         $monthName = $months[$date->format('F')] ?? $date->format('F');
         $dayNum = $date->format('d');
         $yearNum = $date->format('Y');
-        $formattedDate = $date->format('d/m/Y');
+        // Tanggal pada kolom DIBUAT memakai tanggal cetak (hari ini),
+        // bukan tanggal pengajuan. Tanggal pengajuan tetap tampil di meta "Tanggal".
+        $formattedDate = \Carbon\Carbon::now()->format('d/m/Y');
         @endphp
 
         <table class="meta-table">
