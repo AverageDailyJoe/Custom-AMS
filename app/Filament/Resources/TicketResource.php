@@ -62,7 +62,9 @@ class TicketResource extends Resource
                             ->label('Lokasi Utama')
                             ->relationship('location', 'name')
                             ->searchable()
-                            ->preload(),
+                            ->preload()
+                            ->placeholder('Pilih lokasi pengerjaan')
+                            ->helperText('Cabang memakai GUDANG <KOTA>: Medan, Makassar, Banjarmasin, Pontianak, Pekanbaru, Palembang, Denpasar, Surabaya.'),
 
                         Forms\Components\TextInput::make('room')
                             ->label('Ruangan Utama (Dari Asset)')
