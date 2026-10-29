@@ -563,6 +563,114 @@ class PengajuanAsetResource extends Resource
                         'completed' => 'Completed (Selesai Pengadaan)',
                     ]),
 
+                // ---------- Filter analitis (28 Okt 2026) ----------
+                Tables\Filters\Filter::make('ppb_item_count')
+                    ->label('Jumlah Item PPB')
+                    ->form([
+                        Forms\Components\Select::make('jumlah')
+                            ->label('Jumlah item di dokumen PPB')
+                            ->placeholder('Semua')
+                            ->options([
+                                '1' => '1 item',
+                                '2' => '2 item',
+                                '3' => '3 item',
+                                '4' => '4 item atau lebih',
+                            ]),
+                    ])
+                    ->query(function ($query, array $data) {
+                        $value = $data['jumlah'] ?? null;
+
+                        if ($value === null || $value === '') {
+                            return $query;
+                        }
+
+                        $len = "CASE WHEN COALESCE(jsonb_typeof(items::jsonb), 'null') = 'array'
+                                THEN jsonb_array_length(items::jsonb) ELSE 0 END";
+
+                        return $value === '4'
+                            ? $query->whereRaw("{$len} >= 4")
+                            : $query->whereRaw("{$len} = ?", [(int) $value]);
+                    }),
+
+                Tables\Filters\Filter::make('lbs_item_count')
+                    ->label('Jumlah Item LBS')
+                    ->form([
+                        Forms\Components\Select::make('jumlah')
+                            ->label('Jumlah item di dokumen LBS (realisasi)')
+                            ->placeholder('Semua')
+                            ->options([
+                                '0' => 'Belum ada LBS',
+                                '1' => '1 item',
+                                '2' => '2 item',
+                                '3' => '3 item',
+                                '4' => '4 item atau lebih',
+                            ]),
+                    ])
+                    ->query(function ($query, array $data) {
+                        $value = $data['jumlah'] ?? null;
+
+                        if ($value === null || $value === '') {
+                            return $query;
+                        }
+
+                        $len = "CASE WHEN COALESCE(jsonb_typeof(lbs_items::jsonb), 'null') = 'array'
+                                THEN jsonb_array_length(lbs_items::jsonb) ELSE 0 END";
+
+                        return $value === '4'
+                            ? $query->whereRaw("{$len} >= 4")
+                            : $query->whereRaw("{$len} = ?", [(int) $value]);
+                    }),
+
+                // Rekomendasi: mana yang dokumennya belum lengkap (paling actionable)
+                Tables\Filters\Filter::make('kelengkapan_dokumen')
+                    ->label('Kelengkapan Dokumen (PPB vs LBS)')
+                    ->form([
+                        Forms\Components\Select::make('status')
+                            ->label('Perbandingan jumlah item')
+                            ->placeholder('Semua')
+                            ->options([
+                                'kurang' => 'Belum lengkap (item LBS < item PPB)',
+                                'lengkap' => 'Lengkap (item LBS >= item PPB)',
+                            ]),
+                    ])
+                    ->query(function ($query, array $data) {
+                        $status = $data['status'] ?? null;
+
+                        if (!$status) {
+                            return $query;
+                        }
+
+                        $ppb = "CASE WHEN COALESCE(jsonb_typeof(items::jsonb), 'null') = 'array'
+                                THEN jsonb_array_length(items::jsonb) ELSE 0 END";
+                        $lbs = "CASE WHEN COALESCE(jsonb_typeof(lbs_items::jsonb), 'null') = 'array'
+                                THEN jsonb_array_length(lbs_items::jsonb) ELSE 0 END";
+
+                        return $status === 'lengkap'
+                            ? $query->whereRaw("({$lbs}) >= ({$ppb})")
+                            : $query->whereRaw("({$lbs}) < ({$ppb})");
+                    }),
+
+                // Rekomendasi: rentang tanggal untuk rekap pengadaan bulanan
+                Tables\Filters\Filter::make('periode')
+                    ->label('Periode Pengajuan')
+                    ->form([
+                        Forms\Components\DatePicker::make('dari')->label('Dari tanggal'),
+                        Forms\Components\DatePicker::make('sampai')->label('Sampai tanggal'),
+                    ])
+                    ->query(function ($query, array $data) {
+                        return $query
+                            ->when($data['dari'] ?? null, fn ($q, $dari) => $q->whereDate('request_date', '>=', $dari))
+                            ->when($data['sampai'] ?? null, fn ($q, $sampai) => $q->whereDate('request_date', '<=', $sampai));
+                    }),
+
+                // Rekomendasi: pengajuan menggantung (selaras dengan kolom Umur)
+                Tables\Filters\Filter::make('menggantung')
+                    ->label('Hanya yang menggantung (> 30 hari)')
+                    ->toggle()
+                    ->query(fn ($query) => $query
+                        ->whereNotIn('status', ['completed', 'rejected'])
+                        ->whereDate('request_date', '<=', now()->subDays(30))),
+
                 Tables\Filters\SelectFilter::make('lbs_status')
                     ->label('Filter Realisasi LBS')
                     ->options([
