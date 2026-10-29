@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PengajuanAset extends Model
 {
@@ -65,6 +66,12 @@ class PengajuanAset extends Model
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /** Tiket IT yang memunculkan pengajuan ini (mis. tiket pending sparepart). */
+    public function tickets(): HasMany
+    {
+        return $this->hasMany(Ticket::class, 'pengajuan_aset_id');
     }
 
     protected static function boot(): void

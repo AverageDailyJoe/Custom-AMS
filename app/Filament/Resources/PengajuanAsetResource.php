@@ -416,6 +416,77 @@ class PengajuanAsetResource extends Resource
                     ->label('Qty')
                     ->formatStateUsing(fn ($state) => "{$state} Unit"),
 
+                // Jumlah item di dokumen PPB (permohonan pembelian)
+                Tables\Columns\TextColumn::make('ppb_item_count')
+                    ->label('Item PPB')
+                    ->badge()
+                    ->color('gray')
+                    ->state(fn (PengajuanAset $record) => count((array) ($record->items ?? [])) . ' item')
+                    ->tooltip('Jumlah item yang dimohonkan di dokumen PPB'),
+
+                // Jumlah item di dokumen LBS (realisasi nota/faktur)
+                Tables\Columns\TextColumn::make('lbs_item_count')
+                    ->label('Item LBS')
+                    ->badge()
+                    ->state(fn (PengajuanAset $record) => count((array) ($record->lbs_items ?? [])) > 0
+                        ? count((array) $record->lbs_items) . ' item'
+                        : '-')
+                    ->color(fn (PengajuanAset $record) => count((array) ($record->lbs_items ?? [])) > 0 ? 'success' : 'gray')
+                    ->tooltip('Jumlah item pada dokumen LBS (realisasi). "-" = belum ada realisasi'),
+
+                // Nilai total pengajuan (PPB + biaya-biaya)
+                Tables\Columns\TextColumn::make('grand_total')
+                    ->label('Nilai (Rp)')
+                    ->alignEnd()
+                    ->state(fn (PengajuanAset $record) => 'Rp ' . number_format((float) $record->grand_total_cost, 0, ',', '.'))
+                    ->tooltip('Total nilai pengajuan: item PPB + ongkir + fee layanan + biaya lain')
+                    ->toggleable(),
+
+                // Selisih realisasi vs pengajuan (LBS)
+                Tables\Columns\TextColumn::make('adjustment_amount')
+                    ->label('Selisih LBS')
+                    ->alignEnd()
+                    ->state(fn (PengajuanAset $record) => $record->isLbsFilled()
+                        ? 'Rp ' . number_format((float) ($record->adjustment_amount ?? 0), 0, ',', '.')
+                        : '-')
+                    ->tooltip('Selisih antara realisasi (LBS) dan pengajuan (PPB). "-" = belum ada LBS')
+                    ->toggleable(),
+
+                // Umur pengajuan: alat deteksi pengajuan menggantung
+                Tables\Columns\TextColumn::make('request_age')
+                    ->label('Umur')
+                    ->badge()
+                    ->state(function (PengajuanAset $record) {
+                        if (!$record->request_date) {
+                            return '-';
+                        }
+                        $days = (int) $record->request_date->diffInDays(now());
+
+                        return $days . ' hari';
+                    })
+                    ->color(function (PengajuanAset $record) {
+                        if (in_array($record->status, ['completed', 'rejected'], true)) {
+                            return 'gray';
+                        }
+                        $days = $record->request_date ? (int) $record->request_date->diffInDays(now()) : 0;
+
+                        return match (true) {
+                            $days >= 30 => 'danger',
+                            $days >= 14 => 'warning',
+                            default => 'success',
+                        };
+                    })
+                    ->tooltip('Umur sejak tanggal pengajuan (hijau <14 hari, kuning 14-29, merah >=30)'),
+
+                // Jejak: pengajuan ini muncul dari tiket IT mana
+                Tables\Columns\TextColumn::make('tickets.ticket_number')
+                    ->label('Dari Tiket')
+                    ->badge()
+                    ->color('info')
+                    ->separator(', ')
+                    ->placeholder('-')
+                    ->toggleable(),
+
                 Tables\Columns\TextColumn::make('is_lbs_filled')
                     ->label('LBS')
                     ->badge()
