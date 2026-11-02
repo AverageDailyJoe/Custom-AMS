@@ -13,12 +13,12 @@ class RecentAssetActivityWidget extends BaseWidget
 
     protected int|string|array $columnSpan = 'full';
 
-    protected static ?string $heading = '5 Riwayat Transaksi & Aktivitas Aset IT Terbaru (Checkout / Checkin)';
+    protected static ?string $heading = '20 Riwayat Transaksi & Aktivitas Aset IT Terbaru (Checkout / Checkin)';
 
     public function table(Table $table): Table
     {
         return $table
-            ->query(Checkout::query()->with(['asset.assetModel'])->latest('updated_at')->limit(5))
+            ->query(Checkout::query()->with(['asset.assetModel'])->latest('updated_at')->limit(20))
             ->paginated(false)
             ->columns([
                 Tables\Columns\TextColumn::make('asset.asset_tag')
@@ -58,6 +58,12 @@ class RecentAssetActivityWidget extends BaseWidget
                     ->placeholder('-'),
             ])
             ->recordClasses(fn ($record) => $record->asset?->status === 'disposed' ? 'opacity-60 line-through' : null)
+            ->headerActions([
+                Tables\Actions\Action::make('view_all')
+                    ->label('Lihat Semua Riwayat')
+                    ->icon('heroicon-m-arrow-right')
+                    ->url(\App\Filament\Resources\CheckoutResource::getUrl('index')),
+            ])
             ->actions([
                 Tables\Actions\Action::make('pdf_handover')
                     ->label('Form Serah Terima')
