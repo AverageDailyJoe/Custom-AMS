@@ -1,163 +1,264 @@
-# 🖥️ Custom Asset Management System (AMS)
+# 🖥️ Custom AMS — Asset Management & IT Service Management
 
-Asset Management System (AMS) berbasis **Laravel 11**, **Filament v3**, dan **PostgreSQL** yang dirancang khusus untuk manajemen aset TI & inventaris perusahaan dengan skalabilitas tinggi, pencatatan riwayat checkout/checkin yang presisi, serta pengarsipan dokumen fisik secara digital.
+Sistem manajemen aset TI, helpdesk tiket, pengadaan (PPB/LBS), dan disposal untuk
+**PT Gondowangi Tradisional Kosmetika** — dibangun dengan **Laravel 13**, **Filament v3**,
+**Livewire 3**, dan **PostgreSQL**.
 
----
-
-## ✨ Fitur-Fitur Utama (Key Features)
-
-- ⚡ **Dashboard Management Interaktif**: Antarmuka berbasis Filament v3 modern, responsif, dan mendukung Dark Mode.
-- 📦 **Master Data Asset Lengkap**: Pencatatan ID Inventaris (`Asset Tag`), Serial Number, Lokasi Utama, Ruangan / Detail Lokasi, Departemen, Model Unit, Spesifikasi Hardware (Processor, RAM, HDD, SSD, VGA), ID Monitor, Spesifikasi Monitor, Harga, Tahun Pembelian, Garansi, dan Kondisi.
-- 👥 **Dual User Handover (Pengguna Utama & Pendamping)**: Mendukung penanggung jawab utama (`Primary User`) dan pendamping (`Secondary User`).
-- 🔄 **Sistem Checkout & Checkin Otomatis**: Alur penyerahan dan pengembalian unit secara real-time yang langsung mengubah status aset (`in_stock` / `checked_out`) serta mencatat riwayat transaksi.
-- 📎 **Multi-Attachment & Handover Proof**: Upload banyak bukti dokumentasi serah terima / pengembalian unit (foto JPG, PNG, WEBP, dan PDF) dengan modal preview interaktif.
-- 📄 **Arsip Dokumen Fisik Asset**: Fitur pengarsipan dokumen fisik (Invoice, Manual Book, Kartu Garansi, Nota Pembelian) langsung pada setiap aset untuk mencegah kehilangan arsip fisik.
-- 📊 **CLI Master Data Importer (`ams:import-csv`)**: Importer data dari file Excel/CSV otomatis yang mendukung 24 header kolom master data serta deteksi otomatis pemisah CSV (Comma, Semicolon, Tab).
-- 🕒 **Sinkronisasi Waktu Server**: Konfigurasi otomatis timezone server lokal (`Asia/Jakarta` - WIB / UTC+7).
+**Produksi:** https://gtkportal.my.id
+**Portal user:** https://gtkportal.my.id/user
 
 ---
 
-## ⚙️ Kebutuhan Dependensi Berdasarkan Operating System (OS Dependencies)
+## 🧱 Stack & Versi
 
-### 🪟 1. Windows (PowerShell)
-
-**Dependensi yang Dibutuhkan:**
-- PHP 8.2 / 8.3 dengan extension: `pdo_pgsql`, `pgsql`, `gd`, `intl`, `mbstring`, `fileinfo`, `openssl`, `zip`.
-- PostgreSQL Server 14+ (Service: `postgresql-x64-18`).
-- Composer
-- Git
-
-**Perintah Instalasi via Winget (PowerShell Admin):**
-```powershell
-winget install --id PHP.PHP.8.3 -e
-winget install --id PostgreSQL.PostgreSQL -e
-winget install --id Composer.Composer -e
-winget install --id Git.Git -e
-```
+| Komponen | Versi |
+|---|---|
+| PHP | `^8.3` (produksi: 8.5.x) |
+| Laravel | 13.39 |
+| Filament | 3.3.54 |
+| Livewire | 3.8.11 |
+| PostgreSQL | 14+ (produksi: 18) |
+| PhpSpreadsheet | 5.10 |
+| Vite + TailwindCSS | 8.x + 4.x |
 
 ---
 
-### 🐧 2. Ubuntu / Debian (Desktop & Server Build)
+## ✨ Modul & Fitur
 
-**Dependensi yang Dibutuhkan:**
-- PHP 8.2 / 8.3 & extensions: `php8.3-cli`, `php8.3-pgsql`, `php8.3-gd`, `php8.3-intl`, `php8.3-mbstring`, `php8.3-xml`, `php8.3-curl`, `php8.3-zip`.
-- PostgreSQL Server & `postgresql-contrib`.
-- Composer
-- Git, Node.js, & npm.
+### 1. Manajemen Aset
+- Master data aset: Asset Tag, serial, model, kategori, lokasi, ruangan, departemen,
+  pengguna utama & pendamping, jabatan, spesifikasi hardware, harga, tahun pembelian,
+  garansi, kondisi.
+- Perhitungan **penyusutan garis lurus** (standar akuntansi 4 tahun / 25% per tahun).
+- Arsip dokumen fisik (invoice, manual, kartu garansi) per aset.
+- Label **QR Tom & Jerry 103** (3 × 4 per lembar) + halaman verifikasi publik `/verify/{token}`.
 
-**Perintah Instalasi (Terminal APT):**
+### 2. Checkout / Checkin
+- Serah terima ke **dua pengguna** (utama + pendamping) lengkap dengan departemen,
+  jabatan, ruangan, dan lampiran bukti.
+- Checkin mengembalikan status aset ke stok, mencatat waktu & petugas, serta
+  menyimpan **snapshot transaksi** (departemen/lokasi/jabatan tetap terbaca di
+  dokumen meski data aset sudah dikosongkan).
+- Riwayat transaksi per aset lengkap (checkout, checkin, maintenance, disposal).
+
+### 3. IT Service Ticket (Helpdesk)
+- Penomoran otomatis `TCK/IT/YYYY/MM/XXX`.
+- **SLA resmi: konfirmasi laporan < 30 menit jam kerja** (Senin–Jumat 09:00–17:00,
+  sadar hari libur nasional & cuti bersama — lihat `config/ams.php`).
+- Status: open → scheduled → in_progress → pending_sparepart → resolved → closed
+  (plus cancelled / rescheduled).
+- Aksi: Konfirmasi Terima, Ubah Jadwal, Batalkan, **Tutup Tiket** (pesan closing wajib
+  + lampiran opsional), Cetak Work Order.
+- Pengingat SLA otomatis lewat scheduler + notifikasi database.
+
+### 4. Pengajuan Aset (PPB & LBS)
+- **PPB** (Permohonan Pembelian Barang): estimasi budget, item, target aset.
+- **LBS** (Laporan Biaya Settlement): realisasi nota, PPN, biaya layanan/ongkir/handling,
+  uang muka, selisih saldo.
+- Indikator **Sudah LBS / Belum LBS**, kolom analitis, filter periode & kelengkapan dokumen.
+
+### 5. Disposal & Berita Acara
+- Penonaktifan aset dengan alasan, nilai buku, dan dokumen berita acara.
+- Cetak form disposal, serah terima disposal, dan quotation penjualan.
+
+### 6. Laporan & Cetak
+- Rekap aset (PDF, Excel, CSV), rekap tiket, laporan per departemen/lokasi.
+- Dokumen resmi: **Form Pemberian**, **Form Pengembalian**, Work Order tiket,
+  PPB, LBS, Disposal, Berita Acara, Stiker 103.
+- Form pemberian/pengembalian mengikuti format manual perusahaan: identitas unit →
+  tabel kondisi (Baik/Rusak/Keterangan) → blok Pihak Pertama (Pengawas Pekerjaan) &
+  Pihak Kedua (Pengguna) → klausul → tanda tangan.
+
+### 7. Master Data & Impor
+- Lokasi (dengan hierarki area/gudang), kategori, model, akun pengguna.
+- Impor CSV/Excel via CLI:
+  ```bash
+  php artisan ams:import-csv path/ke/file.csv
+  ```
+  Detail 24 kolom header ada di [HowTo.MD](HowTo.MD).
+
+### 8. Portal User (`/user`)
+- Dashboard pengguna, daftar tiket miliknya, buat tiket baru, cetak tiket.
+- User biasa **tidak** dapat mengakses panel admin maupun route export/rekap.
+
+### 9. Dashboard Admin
+- Kartu statistik aset & tiket, grafik tiket per bulan, beban kerja 7 hari,
+  5 tiket terbaru, **20 riwayat checkout/checkin terbaru**, jadwal preventive maintenance.
+
+---
+
+## 🔐 Keamanan
+
+- **Registrasi mandiri dimatikan** (`/user/register` dan `/register` → 404).
+  Akun dibuat oleh admin melalui **Accounts** (`/admin/users`).
+- Role: `admin`, `it_staff`, `user`.
+- Route export/rekap/PDF hanya untuk `admin` & `it_staff` (middleware
+  `EnsureUserIsAdmin`); user biasa hanya bisa mencetak tiket miliknya sendiri.
+- HTTPS dipaksa di production melalui `FORCE_HTTPS` (lihat bagian konfigurasi).
+- Backup database harian via cron (contoh skrip di bawah).
+- **Jangan commit `.env`** — `.gitignore` sudah mengecualikan `.env*`, `package-lock.json`,
+  `project_context.json`, `key.txt`.
+
+---
+
+## ⚙️ Kebutuhan Server
+
+- PHP 8.3+ dengan ekstensi: `pdo_pgsql`, `pgsql`, `gd`, `intl`, `mbstring`, `xml`,
+  `fileinfo`, `openssl`, `zip`, `curl`.
+- PostgreSQL 14+.
+- Composer 2, Node.js 20+ & npm (untuk build aset), Git.
+- Cron (scheduler Laravel).
+
+**Arch/Manjaro:**
 ```bash
-sudo apt update && sudo apt upgrade -y
-sudo apt install -y php8.3-cli php8.3-pgsql php8.3-gd php8.3-intl php8.3-mbstring php8.3-xml php8.3-curl php8.3-zip postgresql postgresql-contrib composer git nodejs npm
+sudo pacman -S php php-pgsql php-gd php-intl php-zip composer postgresql git nodejs npm
 ```
 
----
-
-### 🏹 3. Arch Linux (Arch, Manjaro, EndeavourOS)
-
-**Dependensi yang Dibutuhkan:**
-- Packages: `php`, `php-pgsql`, `php-gd`, `php-intl`, `postgresql`, `composer`, `git`, `nodejs`, `npm`.
-
-**Perintah Instalasi (Terminal Pacman):**
+**Ubuntu/Debian:**
 ```bash
-sudo pacman -Syu
-sudo pacman -S php php-pgsql php-gd php-intl composer postgresql git nodejs npm
-```
-
-*Aktifkan extensions di `/etc/php/php.ini`:*
-```ini
-extension=pdo_pgsql
-extension=pgsql
-extension=gd
-extension=intl
-extension=mbstring
-extension=fileinfo
-extension=openssl
-extension=zip
+sudo apt install php8.3-cli php8.3-pgsql php8.3-gd php8.3-intl php8.3-mbstring \
+  php8.3-xml php8.3-curl php8.3-zip postgresql postgresql-contrib composer git nodejs npm
 ```
 
 ---
 
-### 🦎 4. openSUSE (Leap & Tumbleweed)
+## 🚀 Instalasi Lokal
 
-**Dependensi yang Dibutuhkan:**
-- Packages: `php8`, `php8-pgsql`, `php8-gd`, `php8-intl`, `php8-mbstring`, `php8-zip`, `postgresql-server`, `composer`, `git`, `nodejs`.
-
-**Perintah Instalasi (Terminal Zypper):**
 ```bash
-sudo zypper refresh
-sudo zypper install -y php8 php8-pgsql php8-gd php8-intl php8-mbstring php8-zip postgresql-server composer git nodejs npm
+git clone git@github.com:AverageDailyJoe/Custom-AMS.git
+cd Custom-AMS
+
+composer install
+npm install && npm run build
+
+cp .env.example .env
+php artisan key:generate
+
+# sesuaikan DB_* di .env, lalu:
+php artisan migrate --force
+php artisan storage:link
+php artisan optimize:clear
+
+# buat akun admin pertama
+php artisan make:filament-user
 ```
 
----
-
-### 🍏 5. macOS (Homebrew)
-
-**Dependensi yang Dibutuhkan:**
-- `php`
-- `postgresql@16`
-- `composer`
-- `node` & `git`
-
-**Perintah Instalasi (Terminal Homebrew):**
+Jalankan:
 ```bash
-brew update
-brew install php postgresql@16 composer git node
-brew services start postgresql@16
+php artisan serve          # http://127.0.0.1:8000
+npm run dev                # opsional, untuk aset frontend
 ```
 
 ---
 
-## 🚀 Panduan Instalasi & Jalankan Server (Quickstart)
+## 🔧 Konfigurasi Penting (`.env`)
 
-1. **Clone Repository:**
-   ```bash
-   git clone https://github.com/AverageDailyJoe/Custom-AMS.git ams-app
-   cd ams-app
-   ```
+| Variabel | Keterangan |
+|---|---|
+| `APP_URL` | `https://gtkportal.my.id` di production |
+| `APP_TIMEZONE` | `Asia/Jakarta` (WAJIB — dipakai mesin SLA jam kerja) |
+| `DB_CONNECTION` | `pgsql` |
+| `DB_HOST` / `DB_PORT` / `DB_DATABASE` / `DB_USERNAME` / `DB_PASSWORD` | koneksi PostgreSQL |
+| `DB_SSLMODE` | `prefer` untuk lokal, `require` bila server mewajibkan TLS |
+| `FORCE_HTTPS` | `false` untuk dev lokal; biarkan kosong/`true` di production (Cloudflare/Nginx) |
+| `SESSION_DRIVER` | `database` |
+| `QUEUE_CONNECTION` | `database` |
+| `MAIL_MAILER` | `log` untuk dev; isi SMTP untuk notifikasi email |
 
-2. **Setup File `.env`:**
-   ```bash
-   cp .env.example .env
-   ```
-
-3. **Install Dependensi Composer:**
-   ```bash
-   composer install
-   ```
-
-4. **Jalankan Migration & Storage Link:**
-   ```bash
-   php artisan migrate --force
-   php artisan storage:link
-   php artisan optimize:clear
-   ```
-
-5. **Jalankan Server:**
-   ```bash
-   php artisan serve
-   ```
-   Akses Dashboard Admin di: **[http://localhost:8000/admin](http://localhost:8000/admin)**
+> **Cloudflare:** gunakan SSL/TLS mode **Full (strict)**. Mode *Flexible* menyebabkan
+> mixed content pada aset Filament.
 
 ---
 
-## 🔐 Kredensial Login Default Admin
+## ⏱ Scheduler & Queue
 
-- **URL Login**: `http://localhost:8000/admin/login`
-- **Email**: `admin@ams.test`
-- **Password**: `password`
+Pengingat SLA & pekerjaan terjadwal membutuhkan cron:
+
+```cron
+* * * * * cd /var/www/Custom-AMS && php artisan schedule:run >> /dev/null 2>&1
+```
+
+Daftar jadwal: `php artisan schedule:list`.
+
+Queue memakai driver `database`. Notifikasi SLA dikirim langsung (`notifyNow`),
+jadi **tidak wajib** ada worker — tetapi jika menambah job queue, jalankan
+`php artisan queue:work`.
 
 ---
 
-## 📊 Import Data Master dari CSV / Excel
+## 💾 Backup
 
-Untuk meng-import file CSV master data ke PostgreSQL:
+Contoh skrip harian (retensi 14 hari) — simpan di `/usr/local/bin/ams-db-backup.sh`:
+
 ```bash
-php artisan ams:import-csv "path/ke/master_asset.csv"
+#!/usr/bin/env bash
+set -euo pipefail
+APP_DIR=/var/www/Custom-AMS
+DEST=/var/backups/ams
+KEEP_DAYS=14
+ENV_FILE="$APP_DIR/.env"
+
+getval() { grep -m1 "^$1=" "$ENV_FILE" | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//'; }
+
+mkdir -p "$DEST"
+OUT="$DEST/ams-$(date +%F-%H%M).dump"
+PGPASSWORD="$(getval DB_PASSWORD)" pg_dump \
+  -h "$(getval DB_HOST)" -p "$(getval DB_PORT)" \
+  -U "$(getval DB_USERNAME)" -d "$(getval DB_DATABASE)" -Fc -f "$OUT"
+chmod 600 "$OUT"
+pg_restore --list "$OUT" > /dev/null
+find "$DEST" -name 'ams-*.dump' -mtime +"$KEEP_DAYS" -delete
 ```
-Panduan teknis lengkap dapat dibaca pada file **[HowTo.MD](HowTo.MD)** dan **[Instalation.MD](Instalation.MD)**.
 
 ---
 
-## 📄 License
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 🧪 Testing
+
+```bash
+php artisan test
+```
+
+---
+
+## 🚢 Deployment (production)
+
+```bash
+cd /var/www/Custom-AMS
+git pull origin main
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+php artisan optimize:clear
+```
+
+Server memakai **deploy key SSH read-only** (tidak menyimpan token di `.git/config`).
+
+---
+
+## 🗂 Struktur Penting
+
+| Path | Isi |
+|---|---|
+| `app/Filament/Resources/` | Resource panel admin (Asset, Ticket, Pengajuan, Disposal, Berita Acara, dll) |
+| `app/Filament/Widgets/` | Widget dashboard |
+| `app/Models/` | Model Eloquent (Asset, Checkout, Ticket, PengajuanAset, …) |
+| `app/Support/WorkingHours.php` | Mesin perhitungan jam kerja untuk SLA |
+| `config/ams.php` | Jam kerja, ambang SLA, daftar hari libur |
+| `resources/views/pdf/` | Template cetak (serah terima, pengembalian, PPB, LBS, tiket, stiker) |
+| `app/Console/Commands/` | `ams:import-csv`, `ams:check-ticket-sla` |
+| `database/migrations/` | Skema database |
+
+---
+
+## 📚 Dokumentasi Lain
+
+- [HowTo.MD](HowTo.MD) — panduan operasional & format impor CSV.
+- [Instalation.MD](Instalation.MD) — instalasi per OS.
+- [Ticketing-Scaffoldi.MD](Ticketing-Scaffoldi.MD) — skema modul tiket.
+- [Future-Scaffolding.MD](Future-Scaffolding.MD) — roadmap fitur.
+
+---
+
+## 📄 Lisensi
+
+Laravel framework berlisensi [MIT](https://opensource.org/licenses/MIT).
+Aplikasi ini digunakan secara internal oleh PT Gondowangi Tradisional Kosmetika.
