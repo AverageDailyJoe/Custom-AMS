@@ -26,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
         // DEFAULT: selalu aktif (perilaku production tidak berubah).
         // Untuk development lokal (`php artisan serve` di http://127.0.0.1:8000),
         // set FORCE_HTTPS=false di .env supaya tidak dialihkan paksa ke https.
-        $forceHttps = filter_var(env('FORCE_HTTPS', true), FILTER_VALIDATE_BOOL);
+        $forceHttps = filter_var(config('app.force_https', true), FILTER_VALIDATE_BOOL);
 
         if ($forceHttps) {
             URL::forceScheme('https');

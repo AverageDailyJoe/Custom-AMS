@@ -227,8 +227,12 @@ cd /var/www/Custom-AMS
 git pull origin main
 composer install --no-dev --optimize-autoloader
 php artisan migrate --force
-php artisan optimize:clear
+php artisan optimize          # config + route + view cache (WAJIB untuk performa)
 ```
+
+> **Penting:** `php artisan optimize` men-cache konfigurasi. Setiap kali `.env`
+> diubah, jalankan ulang perintah itu — kalau tidak, perubahan `.env` tidak terbaca.
+> Untuk membatalkan: `php artisan optimize:clear`.
 
 Server memakai **deploy key SSH read-only** (tidak menyimpan token di `.git/config`).
 

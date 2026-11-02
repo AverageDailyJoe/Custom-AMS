@@ -67,6 +67,10 @@ return [
 
     'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'),
 
+    // Paksa skema https (production di balik Cloudflare/Nginx).
+    // Dibaca lewat config() agar tetap benar saat `php artisan config:cache`.
+    'force_https' => env('FORCE_HTTPS', true),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
