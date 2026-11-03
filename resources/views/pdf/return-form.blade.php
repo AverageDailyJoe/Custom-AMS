@@ -345,7 +345,7 @@
                 <td>{{ $userDepartment }}</td>
             </tr>
         </table>
-        <p class="party-note">Selanjutnya disebut <strong>PENGGUNA (Pihak Kedua)</strong></p>
+        <p class="party-note">Selanjutnya disebut <strong>Pihak Kedua</strong></p>
 
         <div class="clauses">
             <p>1. PIHAK KEDUA telah mengembalikan 1 (satu) unit perangkat beserta charger/aksesorisnya kepada
