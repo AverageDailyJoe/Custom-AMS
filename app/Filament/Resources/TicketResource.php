@@ -211,7 +211,12 @@ class TicketResource extends Resource
                         ->reorderable()
                         ->appendFiles()
                         ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
-                        ->maxSize(20480),
+                        ->maxSize(20480)
+                        ->removeUploadedFileButtonPosition('right')
+                        ->imageResizeMode('contain')
+                        ->imageResizeTargetWidth('2000')
+                        ->imageResizeTargetHeight('2000')
+                        ->imageResizeUpscale(false),
                 ]),
 
             Forms\Components\Section::make('Penjadwalan & Penugasan IT (Dikelola Staf IT)')
@@ -312,7 +317,12 @@ class TicketResource extends Resource
                         ->reorderable()
                         ->appendFiles()
                         ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
-                        ->maxSize(20480),
+                        ->maxSize(20480)
+                        ->removeUploadedFileButtonPosition('right')
+                        ->imageResizeMode('contain')
+                        ->imageResizeTargetWidth('2000')
+                        ->imageResizeTargetHeight('2000')
+                        ->imageResizeUpscale(false),
                 ]),
 
             Forms\Components\Section::make('Penutupan Tiket (Closing)')
@@ -342,6 +352,11 @@ class TicketResource extends Resource
                         ->reorderable()
                         ->appendFiles()
                         ->maxSize(20480)
+->removeUploadedFileButtonPosition('right')
+                        ->imageResizeMode('contain')
+                        ->imageResizeTargetWidth('2000')
+                        ->imageResizeTargetHeight('2000')
+                        ->imageResizeUpscale(false)
                         ->acceptedFileTypes([
                             'image/jpeg', 'image/png', 'image/webp', 'image/gif',
                             'application/pdf',
@@ -625,6 +640,11 @@ class TicketResource extends Resource
                             ->downloadable()
                             ->previewable()
                             ->maxSize(20480)
+->removeUploadedFileButtonPosition('right')
+                            ->imageResizeMode('contain')
+                            ->imageResizeTargetWidth('2000')
+                            ->imageResizeTargetHeight('2000')
+                            ->imageResizeUpscale(false)
                             ->acceptedFileTypes([
                                 'image/jpeg', 'image/png', 'image/webp', 'image/gif',
                                 'application/pdf',
