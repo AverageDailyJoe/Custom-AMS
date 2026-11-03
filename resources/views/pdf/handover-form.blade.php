@@ -169,6 +169,12 @@
             font-weight: bold;
         }
 
+        .sig .position {
+            font-size: 10px;
+            margin-top: 2px;
+            color: #333;
+        }
+
         .no-print {
             text-align: right;
             margin-bottom: 10px;
@@ -411,9 +417,18 @@
                 <td colspan="3" class="space"></td>
             </tr>
             <tr>
-                <td class="name">( {{ $officerName }} )</td>
-                <td class="name">( {{ $checkout->primary_user ?? 'Pengguna Unit' }} )</td>
-                <td class="name">( {{ $asset?->approver_name ?? ($checkout->approver_name ?? 'SETYADI CANDRAWINATA') }} )</td>
+                <td>
+                    <div class="name">( {{ $officerName }} )</div>
+                    <div class="position">{{ $officer?->position ?: 'Staff IT' }}</div>
+                </td>
+                <td>
+                    <div class="name">( {{ $checkout->primary_user ?? 'Pengguna Unit' }} )</div>
+                    <div class="position">{{ $checkout->holder_position }}</div>
+                </td>
+                <td>
+                    <div class="name">( {{ $asset?->approver_name ?? ($checkout->approver_name ?? 'SETYADI CANDRAWINATA') }} )</div>
+                    <div class="position">Atasan / SPV</div>
+                </td>
             </tr>
         </table>
     </div>
