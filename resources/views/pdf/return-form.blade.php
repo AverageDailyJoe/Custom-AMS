@@ -326,7 +326,7 @@
                 <td>Information &amp; Technology</td>
             </tr>
         </table>
-        <p class="party-note">Selanjutnya disebut <strong>PENGAWAS PEKERJAAN (Pihak Pertama)</strong></p>
+        <p class="party-note">Selanjutnya disebut <strong>Pihak Pertama</strong></p>
 
         <table class="party">
             <tr>
