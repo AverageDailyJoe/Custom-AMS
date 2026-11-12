@@ -17,6 +17,7 @@ set -euo pipefail
 
 DUMP=""
 NEON_URL=""
+NEON_FILE=""
 FORCE=false
 SKIP_VERIFY=false
 SOURCE_URL=""
@@ -28,6 +29,8 @@ Penggunaan:
 
 Opsi:
   --dump <path>      Dump format custom hasil pg_dump -Fc
+  --neon-file <path> Baca connection string dari file (lebih aman: password
+                     tidak muncul di daftar proses `ps`)
   --neon <url>       Connection string Neon, mis.
                      postgresql://user:pass@ep-xxx.aws.neon.tech/neondb?sslmode=require
   --force            Lanjut walau database tujuan sudah berisi data
@@ -47,6 +50,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --dump)        DUMP="$2"; shift 2 ;;
     --neon)        NEON_URL="$2"; shift 2 ;;
+    --neon-file)   NEON_FILE="$2"; shift 2 ;;
     --force)       FORCE=true; shift ;;
     --skip-verify) SKIP_VERIFY=true; shift ;;
     --source)      SOURCE_URL="$2"; shift 2 ;;
@@ -54,6 +58,8 @@ while [ $# -gt 0 ]; do
     *) echo "Opsi tidak dikenal: $1"; usage; exit 1 ;;
   esac
 done
+
+[ -n "$NEON_FILE" ] && [ -z "$NEON_URL" ] && NEON_URL=$(cat "$NEON_FILE")
 
 [ -n "$DUMP" ]     || { echo "ERROR: --dump wajib"; usage; exit 1; }
 [ -n "$NEON_URL" ] || { echo "ERROR: --neon wajib"; usage; exit 1; }

@@ -79,12 +79,12 @@ dipilih lewat env. Tidak ada perubahan perilaku selama env belum diganti.
 ## 3. Tahap B — Uji dengan layanan sungguhan (tanpa menyentuh VPS)
 
 - [ ] **B1.** Buat bucket R2 `ams-attachments` + API token (S3 compatible)
-- [ ] **B2.** Buat project Neon + salin connection string
+- [x] **B2.** Buat project Neon + salin connection string ✅ (12 Nov 2026)
 - [ ] **B3.** Uji lokal dengan `PUBLIC_DISK_DRIVER=s3`:
   - upload JPG >5 MB → cek muncul di R2
   - buka lampiran lama → pastikan URL benar
   - cetak PDF yang memuat gambar lampiran
-- [ ] **B4.** Restore dump ke Neon (`ams-2026-11-12-1008.dump`)
+- [x] **B4.** Restore dump ke Neon (`ams-2026-11-12-1008.dump`) ✅
 - [ ] **B5.** Pindahkan 61 file lampiran lama ke R2 (`rclone` / `aws s3 sync`)
 - [ ] **B6.** Verifikasi jumlah: 61 file di R2 = 61 di arsip
 
@@ -205,3 +205,82 @@ aturan keamanan. Production saat ini via HTTPS (443) sehingga tidak terkena.
 
 **Tindakan disarankan:** hapus `apps` dari `sites-enabled` setelah konfirmasi
 pemilik.
+
+
+---
+
+## 11. Hasil migrasi Neon (12 Nov 2026)
+
+Project: `ep-holy-heart-aovx1xje.c-2.ap-southeast-1.aws.neon.tech` · database `ams`
+PostgreSQL 18.6 · UTF8 · 9 MB
+
+### Restore
+
+```
+[1/4] Dump valid — 20 tabel berisi data
+[2/4] Koneksi OK — PostgreSQL 18.6
+[3/4] Restore — tanpa error
+[4/4] Verifikasi semua tabel cocok
+```
+
+| Tabel | Baris |
+|---|---|
+| assets | 250 |
+| checkouts | 242 |
+| asset_models | 81 |
+| sessions | 57 |
+| pengajuan_asets | 36 |
+| dispose_asets | 29 |
+| locations | 12 |
+| cache | 12 |
+| tickets | 11 |
+| categories | 11 |
+| notifications | 10 |
+| users | 3 |
+| berita_acaras | 2 |
+| asset_maintenance_logs, jobs | 0 |
+
+### Integritas
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Migrasi tercatat | 52 (sampai `2026_10_26_000001`) |
+| Aset tanpa model | 0 |
+| Checkout tanpa aset | 0 |
+| Tiket tanpa lokasi | 0 |
+| Sequence `assets_id_seq` | `last_value` = `max(id)` = 258 ✅ |
+
+### Uji aplikasi (Laravel → Neon)
+
+Dijalankan dengan `APP_CONFIG_CACHE` diarahkan ke file lain agar config cache
+production tidak terganggu:
+
+| Uji | Hasil |
+|---|---|
+| Koneksi + SSL | OK, `sslmode=require` |
+| Eloquent eager loading (`asset.assetModel`, `location`) | OK |
+| Baca 250 aset / 11 tiket / 3 user | OK |
+| **Tulis** (insert user + rollback) | OK, data kembali bersih |
+
+### Latensi (penting)
+
+| Lokasi | Rata-rata per query |
+|---|---|
+| **Neon** (Singapore) | **19,5 ms** |
+| PostgreSQL lokal (VPS) | **1,94 ms** |
+
+Selisih ~17 ms/query. Halaman dengan 20–30 query bertambah **~350–500 ms**.
+Masih layak untuk aplikasi internal, tetapi perlu diingat saat mengukur
+cold start nanti.
+
+> Catatan: pengukuran awal 330–400 ms itu **bukan** latensi query, melainkan
+> waktu start proses `psql` + TLS handshake.
+
+### Keamanan kredensial
+
+- Connection string ditulis ke `/tmp/neon.url` (mode 600), dihapus dengan
+  `shred` setelah selesai.
+- Password tidak pernah masuk ke file repo atau `.env` production.
+- `.env` production **tidak diubah** (`DB_HOST=127.0.0.1`).
+- **Password Neon sudah terekspos di chat → WAJIB direset** di dashboard Neon
+  (Project → Roles → `ams_owner` → Reset password) sebelum produksi memakainya.
