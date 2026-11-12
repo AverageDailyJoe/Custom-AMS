@@ -1,0 +1,72 @@
+# ---------------------------------------------------------------------------
+# nginx untuk container AMS.
+# ${PORT} diisi oleh docker/entrypoint.sh (envsubst) — Cloud Run mengirim PORT.
+# ---------------------------------------------------------------------------
+server {
+    listen ${PORT} default_server;
+    listen [::]:${PORT} default_server;
+
+    server_name _;
+
+    root /var/www/html/public;
+    index index.php;
+
+    charset utf-8;
+
+    # Lampiran bisa sampai 20 MB (batas aplikasi)
+    client_max_body_size 32M;
+
+    # Log ke stdout/stderr agar masuk Cloud Logging
+    access_log /dev/stdout;
+    error_log  /dev/stderr warn;
+
+    # --- keamanan ---------------------------------------------------------
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    # Jangan pernah layani dotfile (.env, .git, dsb)
+    location ~ /\.(?!well-known).* {
+        deny all;
+    }
+
+    # PHP di dalam /storage tidak boleh dieksekusi (cegah webshell)
+    location ~* ^/storage/.*\.php$ {
+        deny all;
+    }
+
+    location = /favicon.ico { access_log off; log_not_found off; }
+    location = /robots.txt  { access_log off; log_not_found off; }
+
+    # Health check Cloud Run
+    location = /up {
+        try_files $uri /index.php?$query_string;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_pass 127.0.0.1:9000;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        fastcgi_param DOCUMENT_ROOT $realpath_root;
+
+        # Upload besar lewat koneksi lambat
+        fastcgi_read_timeout 300;
+        fastcgi_send_timeout 300;
+
+        # Cloud Run / reverse proxy: teruskan skema asli
+        fastcgi_param HTTPS $http_x_forwarded_proto if_not_empty;
+        fastcgi_param HTTP_X_FORWARDED_PROTO $http_x_forwarded_proto;
+    }
+
+    # Cache aset statis (sudah ter-commit di public/)
+    location ~* \.(css|js|jpg|jpeg|png|gif|ico|svg|woff2?|ttf|eot)$ {
+        expires 7d;
+        access_log off;
+        try_files $uri =404;
+    }
+}

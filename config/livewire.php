@@ -64,7 +64,13 @@ return [
     */
 
     'temporary_file_upload' => [
-        'disk' => null,        // Example: 'local', 's3'              | Default: 'default'
+        // PENTING untuk container/serverless (Cloud Run dsb.):
+        // Livewire menyimpan file sementara di disk ini, lalu form submit bisa
+        // ditangani instance LAIN. Bila disk-nya lokal (ephemeral), file tidak
+        // ditemukan dan upload gagal. Set LIVEWIRE_TEMP_DISK=s3 agar aman.
+        //   null  -> pakai FILESYSTEM_DISK (cocok untuk VPS single-node)
+        //   's3'  -> wajib bila memakai lebih dari 1 instance
+        'disk' => env('LIVEWIRE_TEMP_DISK'),
         // Batas upload temporer Livewire. Default-nya 12 MB, lebih kecil dari
         // batas PHP (24M) dan Filament (20 MB), sehingga foto HP >12 MB gagal
         // di sini dan UI berhenti di "Waiting for size". Disamakan ke 20 MB.

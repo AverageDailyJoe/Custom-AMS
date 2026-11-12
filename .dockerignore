@@ -1,0 +1,46 @@
+# ---------------------------------------------------------------------------
+# File yang tidak perlu masuk image.
+# ---------------------------------------------------------------------------
+.git
+.gitignore
+.gitattributes
+
+# dependensi & build lokal
+vendor
+node_modules
+public/build
+public/hot
+
+# rahasia — JANGAN pernah masuk image
+.env
+.env.*
+!.env.example
+auth.json
+key.txt
+
+# data runtime (dibuat ulang oleh entrypoint)
+storage/app/public/*
+storage/app/private/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/logs/*
+bootstrap/cache/*.php
+public/storage
+
+# tooling & dokumentasi yang tidak dipakai runtime
+.phpunit.cache
+.phpunit.result.cache
+_ide_helper.php
+.phpactor.json
+.DS_Store
+Thumbs.db
+*.log
+
+# file bantu pengembangan di mesin ini
+docker-compose.override.yml
+*.bundle
+shots
+scripts
+audit-gapcheck
+ppb-operator

@@ -262,6 +262,27 @@ Server memakai **deploy key SSH read-only** (tidak menyimpan token di `.git/conf
 
 ---
 
+## 🐳 Container / Serverless
+
+Image Docker sudah tersedia (nginx + php-fpm dalam satu container):
+
+```bash
+docker compose up --build      # uji lokal, http://localhost:8080
+```
+
+Panduan lengkap deploy ke **Google Cloud Run** (database terkelola, object
+storage, cron SLA, perkiraan biaya) ada di
+[deploy/CLOUD-RUN.md](deploy/CLOUD-RUN.md).
+
+Catatan penting untuk serverless (lebih dari satu instance):
+
+```env
+FILESYSTEM_DISK=s3
+LIVEWIRE_TEMP_DISK=s3   # wajib: file sementara upload harus dibagi antar instance
+```
+
+---
+
 ## 📄 Lisensi
 
 Laravel framework berlisensi [MIT](https://opensource.org/licenses/MIT).

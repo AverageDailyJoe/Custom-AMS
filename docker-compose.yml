@@ -1,0 +1,67 @@
+# ---------------------------------------------------------------------------
+# Uji lokal image AMS sebelum naik ke Cloud Run.
+#
+#   docker compose up --build
+#   buka http://localhost:8080
+#
+# Database PostgreSQL disediakan service `db`. Lampiran masih memakai disk
+# container (ephemeral) — untuk Cloud Run nanti diganti object storage.
+# ---------------------------------------------------------------------------
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: custom-ams:local
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: 8080
+      APP_NAME: AMS
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:8080
+      APP_TIMEZONE: Asia/Jakarta
+      APP_KEY: ${APP_KEY}
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: info
+
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: ams
+      DB_USERNAME: ams
+      DB_PASSWORD: ams
+      DB_SSLMODE: prefer
+
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+      FILESYSTEM_DISK: local
+
+      # Di container kita bangun cache saat start (bukan saat build)
+      RUN_OPTIMIZE: "true"
+      RUN_MIGRATIONS: "true"
+      FORCE_HTTPS: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ams
+      POSTGRES_USER: ams
+      POSTGRES_PASSWORD: ams
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ams -d ams"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  pgdata:
