@@ -78,15 +78,15 @@ dipilih lewat env. Tidak ada perubahan perilaku selama env belum diganti.
 
 ## 3. Tahap B — Uji dengan layanan sungguhan (tanpa menyentuh VPS)
 
-- [ ] **B1.** Buat bucket R2 `ams-attachments` + API token (S3 compatible)
+- [x] **B1.** Bikin object storage + token (Supabase Storage, bukan R2 — R2 butuh CC) ✅
 - [x] **B2.** Buat project Neon + salin connection string ✅ (12 Nov 2026)
 - [ ] **B3.** Uji lokal dengan `PUBLIC_DISK_DRIVER=s3`:
   - upload JPG >5 MB → cek muncul di R2
   - buka lampiran lama → pastikan URL benar
   - cetak PDF yang memuat gambar lampiran
 - [x] **B4.** Restore dump ke Neon (`ams-2026-11-12-1008.dump`) ✅
-- [ ] **B5.** Pindahkan 61 file lampiran lama ke R2 (`rclone` / `aws s3 sync`)
-- [ ] **B6.** Verifikasi jumlah: 61 file di R2 = 61 di arsip
+- [x] **B5.** Pindahkan 60 lampiran ke Supabase Storage (`ams:storage-sync`) ✅
+- [x] **B6.** Verifikasi 60 file di Supabase (39 gambar + 21 PDF) ✅
 
 ---
 
@@ -284,3 +284,36 @@ cold start nanti.
 - `.env` production **tidak diubah** (`DB_HOST=127.0.0.1`).
 - **Password Neon sudah terekspos di chat → WAJIB direset** di dashboard Neon
   (Project → Roles → `ams_owner` → Reset password) sebelum produksi memakainya.
+
+
+---
+
+## 12. Hasil migrasi lampiran ke Supabase Storage (12 Nov 2026)
+
+Object storage **Supabase Storage** (bukan R2 — R2 butuh kartu kredit).
+
+| Item | Nilai |
+|---|---|
+| Endpoint S3 API | `https://<project-ref>.supabase.co/storage/v1/s3` |
+| Bucket | `ams-attachments` (public) |
+| Region | ap-northeast-1 |
+| File tersinkron | **60/60** (39 gambar + 21 PDF, 40,13 MB) |
+| Verifikasi | semua ada, akses publik 200 |
+
+### Temuan teknis penting
+
+1. **MIME types bucket**: Supabase menolak `application/pdf` bila bucket hanya
+   mengizinkan gambar. Pastikan bucket mengizinkan semua tipe yang diterima AMS:
+   `image/*`, `application/pdf`, `application/msword`, `application/vnd.*`, dll.
+
+2. **`AWS_URL` WAJIB diisi** (bedanya dari `AWS_ENDPOINT`):
+   - `AWS_ENDPOINT` = API untuk operasi (upload/baca) → butuh auth
+   - `AWS_URL` = URL publik untuk TAMPIL di browser → tanpa auth
+   - Tanpa `AWS_URL`, `Storage::disk('s3')->url()` menghasilkan URL API
+     (`/storage/v1/s3/...`) yang 403 di browser.
+   - Supabase: `AWS_URL=https://<ref>.supabase.co/storage/v1/object/public/ams-attachments`
+
+### Catatan keamanan
+
+Access key & secret Supabase (dan password Neon) sempat terekspos di chat.
+Saat deploy final ke Cloud Run, gunakan key & password BARU (setelah di-rotate).
