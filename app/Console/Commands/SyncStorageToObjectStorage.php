@@ -98,16 +98,19 @@ class SyncStorageToObjectStorage extends Command
 
         foreach ($files as $path) {
             try {
-                if (! $force && $to->exists($path)) {
-                    $skipped++;
+                // Mode dry-run TIDAK boleh menyentuh disk tujuan sama sekali:
+                // disk s3 mungkin belum punya kredensial, dan exists() akan
+                // melempar exception yang menyesatkan.
+                if ($dryRun) {
+                    $copied++;
+                    $bytes += (int) $from->size($path);
                     $bar->advance();
 
                     continue;
                 }
 
-                if ($dryRun) {
-                    $copied++;
-                    $bytes += (int) $from->size($path);
+                if (! $force && $to->exists($path)) {
+                    $skipped++;
                     $bar->advance();
 
                     continue;
@@ -164,6 +167,8 @@ class SyncStorageToObjectStorage extends Command
 
         if ($dryRun) {
             $this->info('Dry-run selesai. Jalankan tanpa --dry-run untuk menyalin.');
+            $this->line('Catatan: disk tujuan tidak disentuh pada mode ini, jadi');
+            $this->line('         keberadaan file di tujuan belum diperiksa.');
         } else {
             $this->info('Selesai.');
         }
