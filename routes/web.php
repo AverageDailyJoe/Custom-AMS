@@ -81,16 +81,32 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsAdmin::class])->grou
 });
 
 
-// Storage file serving route to guarantee 200 OK preview and download
-Route::get('/storage/{path}', function ($path) {
-    $filePath = storage_path('app/public/' . $path);
-    if (!file_exists($filePath)) {
-        $filePath = storage_path('app/' . $path);
+/*
+ * Penyaji file lampiran.
+ *
+ * Dulu membaca langsung dari storage_path() sehingga hanya bekerja untuk disk
+ * lokal. Sekarang lewat Storage facade, jadi tetap benar ketika lampiran
+ * dipindah ke object storage (S3/R2) di lingkungan serverless.
+ *
+ * Di Cloud Run, URL publik berasal langsung dari R2; route ini menjadi
+ * cadangan untuk disk lokal dan untuk menjaga kompatibilitas URL lama.
+ */
+Route::get('/storage/{path}', function (string $path) {
+    // Cegah path traversal
+    abort_if(str_contains($path, '..'), 404);
+
+    /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+    $disk = \Illuminate\Support\Facades\Storage::disk('public');
+
+    if ($disk->exists($path)) {
+        return $disk->response($path);
     }
-    if (!file_exists($filePath)) {
-        abort(404);
-    }
-    return response()->file($filePath);
+
+    // Cadangan: file lama yang tersimpan di storage/app (di luar disk public)
+    $private = \Illuminate\Support\Facades\Storage::disk('local');
+    abort_unless($private->exists($path), 404);
+
+    return $private->response($path);
 })->where('path', '.*')->name('storage.file');
 
 // Registrasi mandiri DINONAKTIFKAN (20 Okt 2026).

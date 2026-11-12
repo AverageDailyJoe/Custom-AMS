@@ -144,7 +144,7 @@
             <tr>
                 @foreach($disposeAset->attachments as $img)
                     <td>
-                        <img src="{{ asset('storage/' . $img) }}" alt="Foto Asset" class="attach-img">
+                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($img) }}" alt="Foto Asset" class="attach-img">
                     </td>
                 @endforeach
             </tr>

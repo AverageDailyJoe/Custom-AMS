@@ -5,7 +5,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             @foreach($files as $file)
                 @php
-                    $url = asset('storage/' . $file);
+                    $url = \Illuminate\Support\Facades\Storage::disk('public')->url($file);
                     $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
                     $isImage = in_array($extension, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
                 @endphp

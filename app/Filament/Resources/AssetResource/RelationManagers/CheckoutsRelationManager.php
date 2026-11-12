@@ -67,7 +67,7 @@ class CheckoutsRelationManager extends RelationManager
                     })
                     ->url(function ($record) {
                         $files = $record->getAllAttachments();
-                        return !empty($files[0]) ? asset('storage/' . $files[0]) : null;
+                        return !empty($files[0]) ? \Illuminate\Support\Facades\Storage::disk('public')->url($files[0]) : null;
                     })
                     ->openUrlInNewTab()
                     ->icon('heroicon-o-paper-clip')
