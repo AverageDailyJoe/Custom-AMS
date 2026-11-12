@@ -47,11 +47,11 @@ Cloud Run terbukti stabil 1–2 minggu.
 Tujuan: satu kode yang bisa jalan di **VPS (local disk)** maupun **Cloud Run (R2)**,
 dipilih lewat env. Tidak ada perubahan perilaku selama env belum diganti.
 
-- [ ] **A1.** Tambah paket `league/flysystem-aws-s3-v3`
+- [x] **A1.** Tambah paket `league/flysystem-aws-s3-v3` ✅
   - Prasyarat driver `s3` di Laravel
   - Tanpa ini: `Class "AwsS3V3Adapter" not found`
 
-- [ ] **A2.** Disk `public` bisa dialihkan lewat env
+- [x] **A2.** Disk `public` bisa dialihkan lewat env ✅
   ```env
   PUBLIC_DISK_DRIVER=local   # VPS (default, perilaku sekarang)
   PUBLIC_DISK_DRIVER=s3      # Cloud Run
@@ -59,7 +59,7 @@ dipilih lewat env. Tidak ada perubahan perilaku selama env belum diganti.
   - `config/filesystems.php`: driver & root mengikuti env
   - **Jangan** mengubah nama disk — 12 field upload memakai `->disk('public')`
 
-- [ ] **A3.** Ganti 4 hardcode `asset('storage/...')` → `Storage::disk('public')->url()`
+- [x] **A3.** Ganti 4 hardcode `asset('storage/...')` ✅ → `Storage::disk('public')->url()`
   | File | Baris |
   |---|---|
   | `resources/views/pdf/disposal-form.blade.php` | 147 |
@@ -67,12 +67,12 @@ dipilih lewat env. Tidak ada perubahan perilaku selama env belum diganti.
   | `app/Filament/Resources/CheckoutResource.php` | 87 |
   | `app/Filament/Resources/AssetResource/RelationManagers/CheckoutsRelationManager.php` | 70 |
 
-- [ ] **A4.** Route `/storage/{path}` membaca lewat disk, bukan `storage_path()`
+- [x] **A4.** Route `/storage/{path}` membaca lewat disk ✅, bukan `storage_path()`
   - Sekarang: `storage_path('app/public/' . $path)` → hanya disk lokal
   - Sesudah: `Storage::disk('public')->exists()` + `response()`
   - Di Cloud Run folder lokal kosong, jadi route ini wajib disesuaikan
 
-- [ ] **A5.** Dokumentasikan variabel env baru di `.env.example` + README
+- [x] **A5.** Dokumentasikan variabel env baru ✅ di `.env.example` + README
 
 ---
 
@@ -169,3 +169,39 @@ Tidak ada data yang hilang selama dump + arsip lampiran disimpan.
 | **Total** | | **~$0/bln** |
 
 Bandingkan VPS: Rp 75–150rb/bln.
+
+
+---
+
+## 10. Catatan deploy Tahap A (12 Nov 2026)
+
+Commit: `c8d49df` (Tahap A) + `d88dd5d` (blokir dotfile).
+
+Diverifikasi di production:
+
+| Uji | Hasil |
+|---|---|
+| `config('filesystems.disks.public.driver')` | `local` (tidak berubah) |
+| Tulis/baca/hapus di disk public | OK |
+| 61 file lampiran terdeteksi | OK |
+| URL lampiran via `Storage::disk('public')->url()` | OK |
+| `/storage/<lampiran>` via HTTPS | 200 |
+| `/storage/.gitignore` via HTTPS | 403 (diblokir) |
+| `/up` | 200 |
+| Test suite | 17/17 pass |
+
+Mode `s3` diuji tanpa kredensial asli: konfigurasi resolve ke
+`AwsS3V3Adapter` dengan URL R2 yang benar.
+
+### ⚠️ Temuan: nginx punya konfigurasi duplikat
+
+`/etc/nginx/sites-enabled/apps` dan `custom-ams` sama-sama memakai
+`server_name gtkportal.my.id` dengan root yang sama. `apps` **tidak** punya
+aturan keamanan (blokir dotfile, blokir PHP di /storage) dan hanya listen
+port 80.
+
+Dampak: akses HTTP langsung (bypass Cloudflare) memakai konfigurasi tanpa
+aturan keamanan. Production saat ini via HTTPS (443) sehingga tidak terkena.
+
+**Tindakan disarankan:** hapus `apps` dari `sites-enabled` setelah konfirmasi
+pemilik.
