@@ -11,6 +11,14 @@
 #   - tidak menyimpan state: DB & lampiran harus eksternal (lihat README)
 ###############################################################################
 
+# ---------------------------------------------------------------------------
+# ARG global (harus sebelum FROM pertama agar bisa dipakai di FROM)
+# ---------------------------------------------------------------------------
+# Versi PHP dapat dipin saat build:
+#   docker build --build-arg PHP_VERSION=8.5 .
+# 8.5.12+ WAJIB (perbaikan CVE-2026-109618 & CVE-2026-109619).
+ARG PHP_VERSION=8.5
+
 ###############################################################################
 # Stage 1 — vendor (composer)
 ###############################################################################
@@ -38,12 +46,11 @@ RUN composer install \
 ###############################################################################
 # Stage 2 — runtime (nginx + php-fpm)
 ###############################################################################
-# Versi PHP dapat dipin saat build:
-#   docker build --build-arg PHP_VERSION=8.5 .
-# 8.5.12+ WAJIB (perbaikan CVE-2026-109618 & CVE-2026-109619).
-ARG PHP_VERSION=8.5
 FROM php:${PHP_VERSION}-fpm-bookworm AS runtime
 
+# ARG yang dipakai SETELAH FROM harus dideklarasikan ulang di dalam stage.
+# Nilainya diwarisi dari ARG global di atas blok pertama.
+ARG PHP_VERSION
 # Jumlah job kompilasi ekstensi PHP.
 #   default: semua core
 #   VPS kecil (RAM < 2 GB): --build-arg BUILD_JOBS=1 untuk menghindari OOM
