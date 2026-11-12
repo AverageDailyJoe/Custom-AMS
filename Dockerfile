@@ -51,10 +51,6 @@ FROM php:${PHP_VERSION}-fpm-bookworm AS runtime
 # ARG yang dipakai SETELAH FROM harus dideklarasikan ulang di dalam stage.
 # Nilainya diwarisi dari ARG global di atas blok pertama.
 ARG PHP_VERSION
-# Jumlah job kompilasi ekstensi PHP.
-#   default: semua core
-#   VPS kecil (RAM < 2 GB): --build-arg BUILD_JOBS=1 untuk menghindari OOM
-ARG BUILD_JOBS=0
 
 ENV DEBIAN_FRONTEND=noninteractive \
     COMPOSER_ALLOW_SUPERUSER=1 \
@@ -67,24 +63,22 @@ ENV DEBIAN_FRONTEND=noninteractive \
 #   nginx        : web server
 #   supervisor   : menjalankan nginx + php-fpm sekaligus
 #   gettext-base : envsubst untuk substitusi $PORT
-#   *-dev        : header untuk kompilasi ekstensi PHP
+#
+# Ekstensi PHP dipasang lewat install-php-extensions (komunitas, battle-tested),
+# BUKAN docker-php-ext-install. Alasannya: docker-php-ext-install pada PHP 8.5
+# gagal dengan "cp: cannot stat 'modules/*'" saat memasang banyak ekstensi
+# sekaligus. Skrip ini menangani dependensi build & cleanup secara otomatis.
 # ---------------------------------------------------------------------------
-RUN apt-get update && apt-get install -y --no-install-recommends \
+ADD https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
+
+RUN chmod +x /usr/local/bin/install-php-extensions \
+    && apt-get update && apt-get install -y --no-install-recommends \
         nginx \
         supervisor \
         gettext-base \
         curl \
         ca-certificates \
-        libpq-dev \
-        libicu-dev \
-        libpng-dev \
-        libjpeg62-turbo-dev \
-        libfreetype6-dev \
-        libzip-dev \
-        libonig-dev \
-        libxml2-dev \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"${BUILD_JOBS:-$(nproc)}" \
+    && install-php-extensions \
         pdo_pgsql \
         pgsql \
         gd \
@@ -94,9 +88,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         opcache \
         exif \
         pcntl \
-    && apt-get purge -y --auto-remove \
-        libpq-dev libicu-dev libpng-dev libjpeg62-turbo-dev \
-        libfreetype6-dev libzip-dev libonig-dev libxml2-dev \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 # ---------------------------------------------------------------------------
