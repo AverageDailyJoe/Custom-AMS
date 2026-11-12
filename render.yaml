@@ -1,0 +1,105 @@
+# ---------------------------------------------------------------------------
+# render.yaml — konfigurasi deploy AMS ke Render (Infrastructure as Code)
+#
+# Cara pakai:
+#   1. Buat "Blueprint" baru di Render → sambungkan repo AverageDailyJoe/Custom-AMS
+#   2. Render membaca file ini dan membuat web service di bawah
+#   3. Variabel bertanda `sync: false` diisi MANUAL di Dashboard Render
+#      (sekali saja) — nilainya tidak akan ditimpa saat deploy berikutnya.
+#
+# Sebelum deploy, ganti semua <GANTI-...> dengan nilai asli Anda.
+# ---------------------------------------------------------------------------
+
+services:
+  - type: web
+    name: ams
+    runtime: docker          # build dari Dockerfile di root repo
+    # repo: https://github.com/AverageDailyJoe/Custom-AMS  # otomatis dari blueprint
+    branch: main
+    plan: free               # ganti "starter" bila ingin always-on ($7/bln)
+    region: singapore        # dekat dengan Jakarta & Neon ap-southeast-1
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      # ---- aplikasi -------------------------------------------------------
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_URL
+        value: https://<GANTI-NAMA-SERVICE>.onrender.com
+      - key: APP_TIMEZONE
+        value: Asia/Jakarta
+      - key: LOG_CHANNEL
+        value: stderr            # Render menangkap stdout/stderr ke log
+      - key: FORCE_HTTPS
+        value: "true"
+
+      # ---- database (Neon) ------------------------------------------------
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        value: <GANTI-host-neon>.ap-southeast-1.aws.neon.tech
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_DATABASE
+        value: ams
+      - key: DB_USERNAME
+        value: <GANTI-user-neon>
+      - key: DB_SSLMODE
+        value: require
+
+      # ---- sesi / cache / queue (warning: disk container ephemeral) --------
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+
+      # ---- lampiran (Supabase Storage) ------------------------------------
+      - key: PUBLIC_DISK_DRIVER
+        value: s3
+      - key: LIVEWIRE_TEMP_DISK
+        value: s3
+      - key: AWS_ACCESS_KEY_ID
+        value: <GANTI-access-key-supabase>
+      - key: AWS_DEFAULT_REGION
+        value: ap-northeast-1
+      - key: AWS_BUCKET
+        value: ams-attachments
+      - key: AWS_ENDPOINT
+        value: https://<GANTI-project-ref>.supabase.co/storage/v1/s3
+      - key: AWS_URL
+        value: https://<GANTI-project-ref>.supabase.co/storage/v1/object/public/ams-attachments
+      - key: AWS_USE_PATH_STYLE_ENDPOINT
+        value: "true"
+
+      # ---- optimasi saat start (cold start lebih ringan) ------------------
+      - key: RUN_OPTIMIZE
+        value: "true"
+
+      # ---- RAHASIA — isi manual di dashboard Render, sekali saja ----------
+      - key: APP_KEY
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: CRON_TOKEN
+        sync: false
+
+# ---------------------------------------------------------------------------
+# Cron SLA
+#
+# Render Cron Jobs dibuat via DASHBOARD (bukan render.yaml) supaya bisa memakai
+# tipe "HTTP request" tanpa container sendiri:
+#
+#   1. Dashboard Render -> proyek -> "Cron Jobs" -> New Cron Job
+#   2. Type  : HTTP request (GET)
+#   3. URL   : https://<nama-service>.onrender.com/internal/cron/sla
+#   4. Header: X-Cron-Token = <nilai CRON_TOKEN yang Anda isi di atas>
+#   5. Jadwal: */5 * * * *   (setiap 5 menit, sama dengan cron VPS)
+#
+# CRON_TOKEN kosong = endpoint /internal/cron/sla mati (404).
+# ---------------------------------------------------------------------------

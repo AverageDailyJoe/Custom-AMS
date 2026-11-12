@@ -113,6 +113,30 @@ Route::get('/storage/{path}', function (string $path) {
     return $private->response($path);
 })->where('path', '.*')->name('storage.file');
 
+/*
+ * Endpoint cron internal untuk serverless (Render Cron / cron-job.org /
+ * Cloud Scheduler). Di VPS, pengingat SLA dijalankan oleh scheduler Laravel;
+ * di serverless tidak ada cron, sehingga dipanggil dari luar via HTTP.
+ *
+ * Aman karena butuh token yang cocok dengan CRON_TOKEN (header X-Cron-Token
+ * atau query ?token=...), dan dibatasi throttle.
+ */
+Route::match(['GET', 'POST'], '/internal/cron/sla', function (\Illuminate\Http\Request $request) {
+    $expected = (string) config('app.cron_token');
+    $token = (string) ($request->header('X-Cron-Token') ?? $request->query('token', ''));
+
+    // Tanpa token terkonfigurasi -> endpoint dinonaktifkan.
+    if ($expected === '') {
+        abort(404);
+    }
+
+    abort_unless(hash_equals($expected, $token), 403, 'Token cron tidak valid.');
+
+    \Illuminate\Support\Facades\Artisan::call('ams:check-ticket-sla');
+
+    return response('ok', 200, ['Content-Type' => 'text/plain']);
+})->middleware('throttle:10,1')->name('internal.cron.sla');
+
 // Registrasi mandiri DINONAKTIFKAN (20 Okt 2026).
 // Alasan: jalur pendaftaran publik dipakai untuk membuat akun tanpa kontrol.
 // Pembuatan akun sekarang hanya lewat admin: /admin/users.
