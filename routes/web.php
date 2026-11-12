@@ -92,8 +92,12 @@ Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsAdmin::class])->grou
  * cadangan untuk disk lokal dan untuk menjaga kompatibilitas URL lama.
  */
 Route::get('/storage/{path}', function (string $path) {
-    // Cegah path traversal
+    // Cegah path traversal & akses dotfile (.env, .gitignore, dsb)
     abort_if(str_contains($path, '..'), 404);
+    abort_if(
+        collect(explode('/', $path))->contains(fn ($seg) => $seg !== '' && str_starts_with($seg, '.')),
+        404
+    );
 
     /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
     $disk = \Illuminate\Support\Facades\Storage::disk('public');
