@@ -44,6 +44,11 @@ RUN composer install \
 ARG PHP_VERSION=8.5
 FROM php:${PHP_VERSION}-fpm-bookworm AS runtime
 
+# Jumlah job kompilasi ekstensi PHP.
+#   default: semua core
+#   VPS kecil (RAM < 2 GB): --build-arg BUILD_JOBS=1 untuk menghindari OOM
+ARG BUILD_JOBS=0
+
 ENV DEBIAN_FRONTEND=noninteractive \
     COMPOSER_ALLOW_SUPERUSER=1 \
     APP_ENV=production \
@@ -72,7 +77,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libonig-dev \
         libxml2-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" \
+    && docker-php-ext-install -j"${BUILD_JOBS:-$(nproc)}" \
         pdo_pgsql \
         pgsql \
         gd \
