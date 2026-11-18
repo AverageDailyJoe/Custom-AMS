@@ -317,3 +317,73 @@ Object storage **Supabase Storage** (bukan R2 — R2 butuh kartu kredit).
 
 Access key & secret Supabase (dan password Neon) sempat terekspos di chat.
 Saat deploy final ke Cloud Run, gunakan key & password BARU (setelah di-rotate).
+
+---
+
+## 13. Insiden 526 (18 Nov 2026) — sertifikat Let's Encrypt kedaluwarsa
+
+### Gejala
+- n8n mengirim notifikasi: **HTTP 526** pada `gtkportal.my.id`
+- `https://gtkportal.my.id` → 526, tetapi `n8n.gtkportal.my.id` → 401 (normal)
+- Arti 526: Cloudflare tidak bisa memverifikasi sertifikat SSL di origin (beda
+  dengan 522 yang berarti origin mati total)
+
+### Penyebab berlapis
+
+| # | Penyebab | Penjelasan |
+|---|---|---|
+| 1 | **Sertifikat LE kedaluwarsa** | `notAfter = 18 Nov 2026 05:08 UTC` (12:08 WIB). Sekitar 10 jam sebelum insiden. |
+| 2 | **Renewal gagal berbulan-bulan** | `certbot.timer` aktif, tapi renewal error 403 berulang (`1 renew failure(s)`) |
+| 3 | **Port 80 me-redirect SEMUA request** | Akibat menghapus site `apps` (12 Nov), port 80 hanya berisi `return 301 https://...` — termasuk `/.well-known/acme-challenge/` |
+| 4 | **Validasi LE lewat Cloudflare tetap 403** | Bahkan setelah ACME path dikecualikan, LE menerima 403 dari IP Cloudflare (`2606:4700:...`) meski curl lokal/eksternal mendapat 200 |
+
+Poin 3 adalah **regresi yang saya perkenalkan** saat membersihkan konfigurasi nginx
+duplikat. Sebelumnya port 80 dilayani site `apps` yang tanpa redirect, sehingga
+ACME challenge masih bisa divalidasi.
+
+### Perbaikan yang diterapkan
+
+1. **Blok port 80 diperbaiki** — `/.well-known/acme-challenge/` dilayani langsung,
+   sisanya tetap redirect ke HTTPS:
+   ```nginx
+   location ^~ /.well-known/acme-challenge/ {
+       root /var/www/html;
+       default_type "text/plain";
+       try_files $uri =404;
+   }
+   location / { return 301 https://$host$request_uri; }
+   ```
+
+2. **Beralih ke Cloudflare Origin Certificate** untuk domain utama (menyelesaikan
+   526 seketika). Certificate n8n ternyata mencakup `*.gtkportal.my.id` **dan**
+   `gtkportal.my.id`, berlaku s/d **16 Okt 2041**:
+   ```
+   ssl_certificate     /etc/ssl/n8n-origin.crt;
+   ssl_certificate_key /etc/ssl/n8n-origin.key;
+   ```
+
+3. **Sertifikat LE dihapus** (`certbot delete --cert-name gtkportal.my.id`) agar
+   renewal tidak terus gagal. Backup di `/var/backups/ams/le-live-backup-2026-11-18`.
+
+### Hasil verifikasi
+
+| Uji | Hasil |
+|---|---|
+| `https://gtkportal.my.id/up` | 200 |
+| `https://gtkportal.my.id/gondowangi/login` | 200 |
+| `https://gtkportal.my.id/admin` | 302 → login (normal) |
+| `https://n8n.gtkportal.my.id/` | 401 (basic auth, normal) |
+| `https://www.gtkportal.my.id/up` | 200 |
+| Sertifikat di origin | Cloudflare Origin CA, valid s/d 2041 |
+| Sertifikat di edge (yang dilihat pengunjung) | Google Trust Services (dikelola Cloudflare) |
+
+### Pelajaran
+
+- **Redirect total di port 80 mematikan ACME HTTP-01.** Selalu kecualikan
+  `/.well-known/acme-challenge/` sebelum redirect.
+- **Cloudflare + Let's Encrypt = kombinasi rapuh.** Origin Certificate jauh lebih
+  stabil: tidak perlu renewal, tidak terpengaruh WAF/bot protection.
+- **Verifikasi renewal, bukan hanya status timer.** `certbot.timer` terlihat
+  `active` padahal renewal gagal terus sejak lama.
+- Monitoring sebaiknya memantau **tanggal kedaluwarsa sertifikat**, bukan hanya
+  status HTTP. Tambahkan pengecekan `<30 hari` bila memakai LE lagi.
