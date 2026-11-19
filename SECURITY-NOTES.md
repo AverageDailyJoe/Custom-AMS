@@ -95,6 +95,52 @@ sudah tanpa HTTP/2 sejak awal.
 
 ---
 
+## 2026-11-19 — `apt upgrade` rutin
+
+**Hasil:** 21 dari 28 paket ter-upgrade. Tidak ada security update tertunda
+setelahnya (`apt-get -s upgrade | grep security` = 0).
+
+| Paket | Sebelum | Sesudah |
+|---|---|---|
+| php8.5 (12 paket: fpm, cli, common, gd, intl, pgsql, dll) | 8.5.12-1 | **8.5.12-3** |
+| libgd3 | — | ter-upgrade |
+| docker-ce, containerd.io, buildx, compose | — | ter-upgrade |
+| fwupd, libfwupd3 | — | ter-upgrade |
+
+### Paket yang sengaja tertinggal (7)
+
+`distro-info`, `fwupd`, `libfwupd3`, `python3-distro-info`,
+`python3-software-properties`, `snapd`, `software-properties-common`
+
+**Alasan:** phased updates Ubuntu (dirilis bertahap) — **bukan** masalah keamanan.
+Tidak ada satu pun berlabel *security*. Akan terpasang sendiri dalam beberapa hari.
+
+### Status setelah upgrade
+
+| Item | Nilai |
+|---|---|
+| PHP | 8.5.12-3 (Sury) |
+| nginx | 1.28.3 — **patch CVE-2026-123633/123007 belum tersedia** |
+| Kernel berjalan | 7.0.0-43-generic (= versi terpasang terbaru) |
+| Security update tertunda | **0** |
+| `unattended-upgrades` | aktif |
+| nginx / php-fpm / postgresql / cron / docker | aktif |
+| `gtkportal.my.id/up` | 200 |
+| `n8n.gtkportal.my.id` | 401 (normal) |
+| Mitigasi http2 | tetap aktif (0 listener http2) |
+
+### ⚠️ Reboot tertunda (dari 14 Nov)
+
+`/var/run/reboot-required` dipicu oleh **libc6** yang di-upgrade 14 Nov 2026
+(bukan oleh upgrade hari ini). Sudah 5 hari tertunda.
+
+- **Risiko rendah**: service utama sudah di-restart saat upgrade
+- **Disarankan reboot** saat ada jendela maintenance, agar semua proses
+  memakai libc baru
+- Tidak mendesak: tidak ada security update yang menunggu reboot
+
+---
+
 ## 2026-11-18 — Sertifikat Let's Encrypt kedaluwarsa (HTTP 526)
 
 Lihat detail di [TODO_ServerlessMigration.md](TODO_ServerlessMigration.md)
