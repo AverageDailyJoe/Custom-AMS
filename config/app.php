@@ -71,11 +71,6 @@ return [
     // Dibaca lewat config() agar tetap benar saat `php artisan config:cache`.
     'force_https' => env('FORCE_HTTPS', true),
 
-    // Token untuk endpoint cron internal (mis. /internal/cron/sla).
-    // Dipanggil Render Cron / cron-job.org / Cloud Scheduler dengan header
-    // X-Cron-Token atau query ?token=... Supaya tidak bisa dipicu sembarangan.
-    'cron_token' => env('CRON_TOKEN'),
-
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

@@ -262,24 +262,25 @@ Server memakai **deploy key SSH read-only** (tidak menyimpan token di `.git/conf
 
 ---
 
-## 🐳 Container / Serverless
+## 🐳 Container (opsional)
 
-Image Docker sudah tersedia (nginx + php-fpm dalam satu container):
+Image Docker tersedia (nginx + php-fpm dalam satu container) bila suatu saat
+perlu dijalankan di lingkungan container:
 
 ```bash
 docker compose up --build      # uji lokal, http://localhost:8080
 ```
 
-Panduan lengkap deploy ke **Google Cloud Run** (database terkelola, object
-storage, cron SLA, perkiraan biaya) ada di
-[deploy/CLOUD-RUN.md](deploy/CLOUD-RUN.md).
+Deployment produksi saat ini **tetap di VPS** (nginx + php-fpm + PostgreSQL
+lokal). Container belum dipakai.
 
-Catatan penting untuk serverless (lebih dari satu instance):
+---
 
-```env
-FILESYSTEM_DISK=s3
-LIVEWIRE_TEMP_DISK=s3   # wajib: file sementara upload harus dibagi antar instance
-```
+## 🔐 Catatan Keamanan
+
+Riwayat advisory keamanan yang pernah menyentuh infrastruktur ini (CVE PHP,
+CVE nginx, insiden sertifikat SSL) beserta status mitigasinya ada di
+[SECURITY-NOTES.md](SECURITY-NOTES.md).
 
 ---
 
