@@ -99,7 +99,7 @@
             <tr>
                 <td><strong>Tanggal</strong></td>
                 <td>:</td>
-                <td>{{ $dayNum }}/{{ substr($monthName, 0, 3) }}/{{ $yearNum }}</td>
+                <td>{{ $date->format('d/m/Y') }}</td>
             </tr>
         </table>
 
