@@ -47,9 +47,11 @@ class TicketResource extends Resource
                             ->placeholder('Contoh: Bambang Yulianto')
                             ->required(),
 
-                        Forms\Components\TextInput::make('reporter_department')
+                        Forms\Components\Select::make('reporter_department')
                             ->label('Departemen Pelapor')
-                            ->placeholder('Contoh: Marketing / Finance / Factory')
+                            ->options(fn () => \App\Models\Department::options())
+                            ->searchable()
+                            ->placeholder('Pilih departemen')
                             ->required(),
                     ]),
 

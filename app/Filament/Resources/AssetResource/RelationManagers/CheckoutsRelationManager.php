@@ -89,7 +89,7 @@ class CheckoutsRelationManager extends RelationManager
                             ->label('Pengguna 2 (Pendamping)'),
                         Forms\Components\Select::make('department')
                             ->label('Departemen / Bagian')
-                            ->options(\App\Models\Asset::select('department')->distinct()->whereNotNull('department')->where('department', '!=', '')->pluck('department', 'department'))
+                            ->options(fn () => \App\Models\Department::options())
                             ->searchable()
                             ->required(),
                         Forms\Components\TextInput::make('position')

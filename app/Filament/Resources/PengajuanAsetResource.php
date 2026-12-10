@@ -60,9 +60,11 @@ class PengajuanAsetResource extends Resource
                             ->default(fn () => Auth::user()?->name ?? '')
                             ->required(),
 
-                        Forms\Components\TextInput::make('requester_department')
+                        Forms\Components\Select::make('requester_department')
                             ->label('Departemen Pemohon')
-                            ->placeholder('Misal: Digital Marketing / Finance / IT')
+                            ->options(fn () => \App\Models\Department::options())
+                            ->searchable()
+                            ->placeholder('Pilih departemen')
                             ->required(),
 
                         Forms\Components\TextInput::make('area')
@@ -556,7 +558,7 @@ class PengajuanAsetResource extends Resource
 
                 Tables\Filters\SelectFilter::make('requester_department')
                     ->label('Filter Departemen')
-                    ->options(fn () => PengajuanAset::distinct()->whereNotNull('requester_department')->pluck('requester_department', 'requester_department')->toArray())
+                    ->options(fn () => \App\Models\Department::options())
                     ->searchable(),
 
                 Tables\Filters\SelectFilter::make('status')

@@ -112,9 +112,12 @@ class AssetResource extends Resource
                     Forms\Components\TextInput::make('secondary_user')
                         ->label('Pengguna 2 (Pendamping)')
                         ->placeholder('Nama Pengguna Cadangan / Pendamping'),
-                    Forms\Components\TextInput::make('department')
+                    Forms\Components\Select::make('department')
                         ->label('Departemen')
-                        ->placeholder('Contoh: PPIC, FINANCE & ACCOUNTING, PURCHASING'),
+                        ->options(fn () => \App\Models\Department::options())
+                        ->searchable()
+                        ->placeholder('Pilih departemen')
+                        ->helperText('Daftar diatur di Setup → Departemen.'),
                     Forms\Components\TextInput::make('position')
                         ->label('Posisi / Jabatan Karyawan')
                         ->placeholder('Contoh: Data Analyst, SPV HRD'),
@@ -428,7 +431,7 @@ class AssetResource extends Resource
                             ->label('Pengguna 2 (Pendamping)'),
                         Forms\Components\Select::make('department')
                             ->label('Departemen / Bagian')
-                            ->options(\App\Models\Asset::select('department')->distinct()->whereNotNull('department')->where('department', '!=', '')->pluck('department', 'department'))
+                            ->options(fn () => \App\Models\Department::options())
                             ->searchable()
                             ->required(),
                         Forms\Components\TextInput::make('position')

@@ -147,9 +147,11 @@ class BeritaAcaraResource extends Resource
                                     ->label('Jabatan Pihak 1')
                                     ->default('IT STAFF')
                                     ->required(),
-                                Forms\Components\TextInput::make('party1_department')
+                                Forms\Components\Select::make('party1_department')
                                     ->label('Departemen Pihak 1')
-                                    ->default('INFORMATION & TECHNOLOGY')
+                                    ->options(fn () => \App\Models\Department::options())
+                                    ->searchable()
+                                    ->default(\App\Models\Department::DEFAULT_IT)
                                     ->required(),
                             ]),
 
@@ -161,9 +163,11 @@ class BeritaAcaraResource extends Resource
                                 Forms\Components\TextInput::make('party2_title')
                                     ->label('Jabatan Pihak 2')
                                     ->placeholder('Misal: MT Digital Commerce'),
-                                Forms\Components\TextInput::make('party2_department')
+                                Forms\Components\Select::make('party2_department')
                                     ->label('Departemen Pihak 2')
-                                    ->placeholder('Misal: Digital Marketing'),
+                                    ->options(fn () => \App\Models\Department::options())
+                                    ->searchable()
+                                    ->placeholder('Pilih departemen'),
                             ]),
                     ]),
 
