@@ -100,6 +100,19 @@ class DepartmentTest extends TestCase
         $this->assertArrayHasKey('DEPARTEMEN LAMA', $options);
     }
 
+    public function test_opsi_dropdown_tidak_duplikat_beda_huruf(): void
+    {
+        Department::create(['name' => 'MARKETING']);
+
+        // Nilai lama di aset yang hanya beda huruf besar/kecil.
+        $this->makeAsset('GTK-TEST-3', 'Marketing');
+
+        $options = Department::options();
+
+        $this->assertArrayHasKey('MARKETING', $options);
+        $this->assertArrayNotHasKey('Marketing', $options, 'Nilai beda huruf harus dilebur ke master.');
+    }
+
     public function test_is_used_menghitung_pemakaian(): void
     {
         $dept = Department::create(['name' => 'PRODUKSI']);

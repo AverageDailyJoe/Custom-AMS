@@ -56,6 +56,14 @@ class Department extends Model
 
         $existing = [];
 
+        // Nama yang sudah ada di master (aktif maupun nonaktif), dibandingkan
+        // tanpa peduli huruf besar/kecil. Dipakai supaya nilai lama seperti
+        // "Marketing" tidak muncul dua kali bersama "MARKETING".
+        $knownUpper = static::query()
+            ->pluck('name')
+            ->mapWithKeys(fn (string $n) => [mb_strtoupper($n) => true])
+            ->all();
+
         foreach ([
             ['assets', 'department'],
             ['tickets', 'reporter_department'],
@@ -69,9 +77,16 @@ class Department extends Model
             foreach (\DB::table($table)->whereNotNull($column)->where($column, '!=', '')->distinct()->pluck($column) as $value) {
                 $value = trim((string) $value);
 
-                if ($value !== '' && $value !== '-' && !preg_match('/^[0-9\W]+$/u', $value)) {
-                    $existing[$value] = true;
+                if ($value === '' || $value === '-' || preg_match('/^[0-9\W]+$/u', $value)) {
+                    continue;
                 }
+
+                // Sudah terwakili di master -> lewati (hindari duplikat).
+                if (isset($knownUpper[mb_strtoupper($value)])) {
+                    continue;
+                }
+
+                $existing[$value] = true;
             }
         }
 
