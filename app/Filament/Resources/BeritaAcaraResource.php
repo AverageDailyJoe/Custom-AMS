@@ -107,31 +107,47 @@ class BeritaAcaraResource extends Resource
                         ->placeholder('Misal: Berita Acara Perbaikan Laptop')
                         ->columnSpanFull(),
 
-                    Forms\Components\Select::make('asset_id')
-                        ->label('Pilih Unit Asset IT')
-                        ->relationship('asset', 'asset_tag')
-                        ->searchable()
-                        ->live()
-                        ->afterStateUpdated(function (Set $set, ?string $state) {
-                            if ($state) {
-                                $asset = Asset::find($state);
-                                if ($asset) {
-                                    $set('asset_tag', $asset->asset_tag);
-                                    $set('asset_name', "{$asset->assetModel?->manufacturer} {$asset->assetModel?->name}");
-                                }
-                            }
-                        })
-                        ->columnSpanFull(),
+                    Forms\Components\Repeater::make('assets_items')
+                        ->label('Aset IT')
+                        ->schema([
+                            Forms\Components\Select::make('asset_id')
+                                ->label('Ambil dari Data Aset (opsional)')
+                                ->options(fn () => Asset::query()->orderBy('asset_tag')->pluck('asset_tag', 'id')->all())
+                                ->searchable()
+                                ->live()
+                                ->afterStateUpdated(function (Set $set, ?string $state) {
+                                    if ($state && $asset = Asset::find($state)) {
+                                        $set('asset_tag', $asset->asset_tag);
+                                        $set('asset_name', trim(($asset->assetModel?->manufacturer ?? '') . ' ' . ($asset->assetModel?->name ?? '')));
+                                    }
+                                })
+                                ->columnSpanFull(),
 
-                    Forms\Components\Grid::make(2)->schema([
-                        Forms\Components\TextInput::make('asset_tag')
-                            ->label('ID Inventaris (Asset Tag)')
-                            ->required(),
+                            Forms\Components\TextInput::make('asset_tag')
+                                ->label('ID Inventaris (Asset Tag)')
+                                ->required(),
 
-                        Forms\Components\TextInput::make('asset_name')
-                            ->label('Nama / Model Barang')
-                            ->required(),
-                    ]),
+                            Forms\Components\TextInput::make('asset_name')
+                                ->label('Nama / Model Barang')
+                                ->required(),
+
+                            Forms\Components\TextInput::make('quantity')
+                                ->label('Jumlah')
+                                ->default('1 Unit'),
+
+                            Forms\Components\TextInput::make('completeness')
+                                ->label('Kelengkapan')
+                                ->placeholder('1 Unit Laptop + Charger'),
+                        ])
+                        ->columns(2)
+                        ->addActionLabel('+ Tambah Unit Aset')
+                        ->defaultItems(1)
+                        ->reorderable()
+                        ->collapsible()
+                        ->cloneable()
+                        ->itemLabel(fn (array $state): ?string => $state['asset_tag'] ?? null)
+                        ->columnSpanFull()
+                        ->helperText('Klik "+ Tambah Unit Aset" bila ada lebih dari satu unit (mis. mutasi 2 unit laptop).'),
                 ]),
 
             Forms\Components\Section::make('Pihak Yang Bertandatangan')
@@ -186,18 +202,6 @@ class BeritaAcaraResource extends Resource
 
             Forms\Components\Section::make('Detail Unit & Isi Berita Acara')
                 ->schema([
-                    Forms\Components\Grid::make(2)->schema([
-                        Forms\Components\TextInput::make('quantity')
-                            ->label('Jumlah')
-                            ->default('1 Unit')
-                            ->required(),
-
-                        Forms\Components\TextInput::make('completeness')
-                            ->label('Kelengkapan')
-                            ->default('1 Unit Laptop + Charger')
-                            ->required(),
-                    ]),
-
                     Forms\Components\Textarea::make('description_points')
                         ->label('Poin-Poin Menerangkan Berita Acara')
                         ->rows(6)
@@ -270,7 +274,10 @@ class BeritaAcaraResource extends Resource
 
                 Tables\Columns\TextColumn::make('asset_tag')
                     ->label('ID Inventaris')
-                    ->searchable(),
+                    ->searchable()
+                    ->description(fn (BeritaAcara $record): ?string => $record->totalUnits() > 1
+                        ? '+' . ($record->totalUnits() - 1) . ' unit lain'
+                        : null),
 
                 Tables\Columns\TextColumn::make('asset_name')
                     ->label('Nama Unit')

@@ -167,10 +167,19 @@
             {!! nl2br(e($beritaAcara->description_points)) !!}
         </div>
 
-        <div style="font-weight: bold; font-size: 11.5px; margin: 15px 0 5px;">Detail Unit Laptop / Aset</div>
+        @php
+            // Bisa lebih dari satu unit (mis. mutasi 2 unit laptop).
+            // assetItems() sudah menangani fallback ke kolom lama.
+            $unitItems = $beritaAcara->assetItems();
+        @endphp
+
+        <div style="font-weight: bold; font-size: 11.5px; margin: 15px 0 5px;">
+            Detail Unit Laptop / Aset{{ count($unitItems) > 1 ? ' (' . count($unitItems) . ' Unit)' : '' }}
+        </div>
         <table class="detail-table">
             <thead>
                 <tr>
+                    <th style="width: 5%;">NO</th>
                     <th>ID INVENTARIS</th>
                     <th>NAMA BARANG</th>
                     <th>JUMLAH</th>
@@ -178,12 +187,20 @@
                 </tr>
             </thead>
             <tbody>
-                <tr>
-                    <td><strong>{{ $beritaAcara->asset_tag ?? ($beritaAcara->asset?->asset_tag ?? '-') }}</strong></td>
-                    <td>{{ $beritaAcara->asset_name ?? ($beritaAcara->asset?->assetModel?->name) }}</td>
-                    <td>{{ $beritaAcara->quantity ?? '1 Unit' }}</td>
-                    <td>{{ $beritaAcara->completeness ?? '1 Unit Laptop + Charger' }}</td>
-                </tr>
+                @forelse ($unitItems as $i => $unit)
+                    <tr>
+                        <td style="text-align: center;">{{ $i + 1 }}</td>
+                        <td><strong>{{ $unit['asset_tag'] ?? '-' }}</strong></td>
+                        <td>{{ $unit['asset_name'] ?? '-' }}</td>
+                        <td>{{ $unit['quantity'] ?? '1 Unit' }}</td>
+                        <td>{{ $unit['completeness'] ?? '-' }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td style="text-align: center;">-</td>
+                        <td colspan="4">-</td>
+                    </tr>
+                @endforelse
             </tbody>
         </table>
 
